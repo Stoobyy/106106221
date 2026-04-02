@@ -1,0 +1,363 @@
+Foundations of Cryptography
+Prof. Dr. Ashish Choudhury
+(Former) Infosys Foundation Career Development Chair Professor
+Indian Institute of Technology-Bengaluru
+Lecture-24
+Message Authentication for Long Messages Part II
+Hello everyone, this is a continuation of the previous lecture and in this lecture we will see how to
+obtain block-wise fully secure Mac from block-wise prefix-free secure MAC. And then eventually
+we will see how to obtain fully secure MACs for arbitrary long bit strings.
+(Refer Slide Time: 00:49)
+So now let us discuss the other approaches, about how to convert a block-wise prefix-free secure
+CBC PRF to a block-wise fully secure CBC PRF.
+(Refer Slide Time: 00:59)
+And this will be through some encoding. And the basic idea here is that, we apply some publicly
+known encoding function to the message space of the block-wise prefix-free CBC PRF, so that the
+encoded message space constitutes a prefix-free message space. And what basically it means is the
+following: imagine you have a message space for the prefix-free PRF, consisting of up to ℓ−1
+blocks, each of size 𝑛 bits. What we will do is, we will apply some mapping or encoding function
+which I denote as 𝑝𝑓 and the encoded message space will now consist of a sequence of block up
+to ℓ blocks, each of size 𝑛 bits. And the way mapping is done here is as follows. So, right now we
+are actually considering a deterministic encoding mechanism, later on we will consider a
+randomized encoding mechanism as well.
+So, the way this deterministic encoding mechanism works is as follows. So say you have a
+sequence of input blocks 𝑎, the corresponding encoded input 𝑎 will be as follows: all the message
+blocks of 𝑎 are copied as it is in the encoded output and apart from that we now introduce an
+additional block here, namely the binary representation of the number of blocks in your input 𝑎.
+So that is the notation this, within the angle brackets you have the binary representation of 𝑣. So
+that is why you can see that the input could consist of up to ℓ−1 blocks. And since we are now
+introducing an additional block in the encoded output, that is why the output now can consist of
+up to ℓ blocks; we have an additional block here introduced because of the encoding process.
+And the idea here is that using this deterministic encoding process, we hope that instead of
+operating the prefix free CBC PRF over the original message space, we are now going to operate
+it over the encoded message space. And since the encoded message space will constitute a prefix-
+free set, the distinguisher cannot issue queries, which constitute a prefix-free set and hence the
+overall construction will be a fully secured PRF.
+So now let us prove that the deterministic encoding which we have seen here indeed constitutes a
+prefix free mapping. That means the mapping from the message space, which could be a non-
+prefix free set, to the encoded set, gives you an encoded set which constitutes a prefix free set; that
+is what we want to prove. So first of all it is easy to see that the mapping is injective, namely it is
+one-to-one. That means if you have 2 inputs, 𝑚 and 𝑚 consisting of sequence of blocks, up to
+1 2
+ℓ−1 blocks. And if we encode them, then they are going to be different, if 𝑚 and 𝑚 are
+1 2
+different. Because if 𝑚 and 𝑚 are different, then definitely the blocks which are present in
+1 2
+𝑚 and blocks which are present in 𝑚 will also carry over in the encoded 𝑚 and in the encoded
+1 2 1
+𝑚 , and they will be differing. Hence the encoded 𝑚 and encoded 𝑚 will be different. So that
+2 1 2
+proves that your mapping that we have defined here is indeed one-to-one mapping.
+(Refer Slide Time: 04:25)
+Now we want to prove that the image set 𝑃𝐹, namely all the encoded messages that we get as per
+this mapping, constitutes a prefix-free set. So imagine you have 2 inputs belonging to the message
+space, say the input sequence 𝑎 and another input sequence 𝑏, consisting of 𝑣 and 𝑢 number of
+blocks. And say 𝑎 and 𝑏 are different inputs. So my claim is that the encoded output 𝑝𝑓(𝑎) and
+encoded output 𝑝𝑓(𝑏) are not proper prefix of each other.
+And if you put prove this for an arbitrary input 𝑎 and an arbitrary input 𝑏, that proves that the
+mapping that we have considered indeed gives you a prefix-free set. So clearly the claim that we
+are making about encoded 𝑎 and encoded 𝑏 is true, if the number of blocks in 𝑎 and a number of
+blocks in 𝑏 are the same, namely if 𝑢 and 𝑣 are same. Because if 𝑎 and 𝑏 are different, then
+definitely at least one of the blocks in the encoded 𝑎 and encoded 𝑏 will be different, because all
+the blocks in 𝑎 and all the blocks in 𝑏 cannot be same even if 𝑎 and 𝑏 are different. So the claim
+is trivially true if 𝑢 = 𝑣.
+Whereas if 𝑢 is not equal to 𝑣, that means the number of blocks in 𝑎 and number of blocks in 𝑏
+are not same, then definitely the binary representation of the number of blocks in 𝑎 and the binary
+representation of the number of blocks in 𝑏 will be different. That means the first block which we
+are actually putting in the encoded 𝑎 and the first block which we are putting in the encoded 𝑏 will
+be different, which will ensure that overall the encoded 𝑎 and encoded 𝑏 are different. So that
+proves our claim that the image set of the mapping that we have considered here indeed gives you
+a prefix-free set.
+(Refer Slide Time: 06:21)
+So, now let us see how we apply this prefix-free encoding to a prefix-free secure CBC block-wise
+secure PRF and get a fully-secure block wise PRF. So our goal is to construct a block-wise fully
+secure PRF taking 𝑛-bit key and a sequence of blocks as input of up to ℓ−1 blocks each of size
+𝑛 bits, and to obtain a fixed size output of size 𝑛 bits. And for demonstration, assume that we want
+to operate this block-wise fully secure CBC PRF on an input consisting of 2 blocks 𝑚 and 𝑚 .
+1 2
+So what we will do is that we will first convert this input 𝑚 by applying our deterministic prefix-
+free encoding. Namely this message 𝑚 is converted into an encoded input. And when we convert
+into encoded input, then the message blocks are repeated as it is and apart from that at the
+beginning we now have a new block, namely the binary representation of the number of blocks
+that are there.
+So now we have one more block compared to the number of blocks which are present in 𝑚 and
+once we have the encoded input what we do is we apply the existing construction namely the block
+wise prefix-free secure CBC with the key of size 𝑛 bits. And the output will be considered as the
+output of the block wise fully secure CBC for the message 𝑚 under the key 𝑘.
+Now why this construction is intuitively secure? Because now even if an adversary asks for the
+function output on an input 𝑎 and on an input 𝑎 ,𝑎 , it will be getting the output of the function
+1 1 2
+on the input sequence < 1 >,𝑎 and the output sequence < 2 >,𝑎 ,𝑎 . And hence, he cannot
+1 1 2
+launch the attack that we had seen when we discuss the insecurity of the block-wise prefix-free
+secure PRF. Because even now, he is making queries which does not constitute a prefix-free set,
+basically those queries are converted into another set of queries, which is a prefix-free set and from
+the viewpoint of an adversary, it is now as good as he is interacting with a normal PRF.
+So that is the overall idea of the security proof but the formal details are indeed advanced in nature
+and that is why I am skipping the details here. If you see the advantage of this construction, namely
+this way of constructing block-wise fully secure PRF via deterministic encoding.
+(Refer Slide Time: 09:13)
+Then the advantage is that we need only one key unlike the encrypted CBC PRF, where we need
+to operate with 2 keys. However, the disadvantages are as follows. We need an additional PRF
+invocation, for this additional block which we are introducing here. Ideally we expect a PRF, where
+the number of base PRF invocations are same as the number of blocks in the message. But actually
+in this overall construction, we need to have one additional invocation of the base PRF. And the
+bad news about this construction is that it no longer constitutes a streaming MAC. Because the
+length of the message or the number of blocks in the message need to be known in advance to the
+sender. Because if the number of blocks in the message is not known to the sender in advance that
+then the encoding of the message cannot happen, because the encoding requires the binary
+representation of the number of blocks in the message that is present which has to be inserted at
+the beginning. But that is why it does not gives you a streaming MAC. So that is the approach of
+going from block-wise prefix free secure PRF to a block wise fully secure PRF using deterministic
+encoding.
+(Refer Slide Time: 10:30)
+And now we see how we can go from this block-wise prefix free secure PRF to block-wise fully
+secured PRF using a randomized prefix free-encoding. So the reason we want to go for a
+randomized prefix free-encoding is that the problems that we face with the deterministic prefix
+free-encoding is that we do not get a streaming MAC. And we need to have an additional
+invocation of the base PRF.
+And the solution to get around these 2 problems is to use a randomized prefix free-encoding which
+will be a keyed encoding. And the way we do the encoding is as follows. So let us first introduce
+some notations here. So imagine you have 2 block sequence inputs, say input 𝑥 and input 𝑦 each
+consisting of up to ℓ blocks, each of size 𝑛 bits and if 𝑥 is a prefix of 𝑦 or if 𝑦 is a prefix of 𝑥, then
+we used a notation 𝑥~𝑦.
+So now we introduce the definition of what we call as randomized 𝜖-prefix free-encoding, where
+𝜖 is some parameter. And what this encoding does is, it takes as input a key of size 𝑛 bits and a
+block sequence consisting of up to ℓ blocks and it gives you an encoded output which is a keyed
+encoded output for the input. And when I say that it is a randomized 𝜖-prefx free-encoding, what
+it means is that the probability to obtain 2 inputs 𝑎 and 𝑏 from the input domain, consisting of up
+ℓ blocks, such that under the same key 𝑘, the corresponding encoded outputs are related to each
+other by this prefix relation is upper bounded by 𝜖. That means if you have one sequence 𝑎 and if
+you have another sequence 𝑏, then the chance that encoded 𝑎 and encoded 𝑏 is prefix of each other,
+i. e the encoded 𝑎 is a prefix of encoded 𝑏 or the encoded 𝑏 is a prefix of encoded 𝑎 is upper
+bounded by 𝜖. That is what I mean when I say that I have a randomized 𝜖-prefix-free encoding.
+(Refer Slide Time: 12:44)
+So basically the idea here is that, if there is a computationally bounded adversary, and if it does
+not know the value of the key 𝑘 with which we are actually doing the encoding, then for the
+adversary it is very difficult to come up with a pair of inputs (𝑎,𝑏) consisting of up to ℓ blocks,
+such that either the encoded 𝑎 is a prefix of encoded 𝑏 or the encoded 𝑏 is a prefix of encoded 𝑎.
+That is what is the security requirement from this randomized 𝜖-prefix free-encoding. I stress here
+that the mapping or the way this randomized encoding is operated, it is not necessary that the
+mapping should be an injective mapping. That means you can have multiple inputs 𝑎, whose
+encoding will be the same under the key 𝑘. But the security guarantee that we obtain from this 𝜖-
+prefix free-encoding is that even though there could be several such candidates which under the
+key 𝑘 would have given you the same encoded output, the probability of finding such multiple 𝑎’s
+in polynomial time should be upper bounded by some negligible quantity or by the quantity 𝜖. I
+also stress that unlike the deterministic prefix free-encoding, the encoding that we are constructing
+here, namely the keyed encoding, it may not give you a prefix-free set. However even if it is not
+going to give you a prefix-free set, the chance that adversary could come up with bad pair of inputs
+(𝑎,𝑏), such that encoded 𝑎 is a prefix of encoded 𝑏 or vice versa, should be upper bounded by the
+probability 𝜖. And if you ensure that 𝜖 is very small, then we are done.
+(Refer Slide Time: 14:30)
+So what we are going to now do is we are going to define a randomized 𝜖-prefix free-encoding for
+our CBC PRF right. And the way we define this encoding is as follows. So imagine you have an
+input consisting of several blocks, say 𝑢 number of blocks, where 𝑢 is upper bounded by ℓ and
+each block is of size 𝑛 bits. And we have a key 𝑘 with which we want to be encoding.
+So the encoded output 𝑎 will be as follows: you repeat all the blocks of 𝑎 except the last block.
+And the last block is basically the XOR of the last block of the actual 𝑎 and the key 𝑘, so that is
+how we are actually computing the encoded 𝑎. And my claim is that if the key for this encoding is
+1
+selected uniformly randomly from the set of 𝑛-bit strings, then this mapping constitutes a -prefix
+2𝑛
+free encoding. That means the probability that an adversary who does not know the value of 𝑘, can
+come up with 2 inputs 𝑎 and 𝑏, such that either the encoded 𝑎 is a prefix of encoded 𝑏 or vice versa
+1
+is upper bounded by probability , which is definitely a negligible function in the security
+2𝑛
+parameter. So let us prove that.
+So imagine you have an input 𝑎, a block sequence 𝑎 and another input 𝑏, a sequence of blocks and
+say 𝑎 and 𝑏 are different. And we want to find out what are the chances that for the encoded 𝑎 and
+encoded 𝑏, either the encoded 𝑎 is a prefix of encoded 𝑏 or vice versa. So first of all notice that if
+the number of blocks in 𝑎 and a number of blocks in 𝑏 are the same, and if 𝑎 is not equal to 𝑏, then
+for every value of the key definitely neither the encoded 𝑎 will be a prefix of encoded 𝑏 or vice
+versa. Because when we do the encoding, right all the blocks of 𝑎 except the last block and all the
+blocks of 𝑏 except the last block will be present in the respected encoded outputs. And the last
+block will be the XOR with respect to the key, so definitely all of them will be different and neither
+will be prefix of each other.
+On the other hand consider a scenario, where say without loss of generality that the number of
+blocks 𝑢 in 𝑎 is less than the number of blocks 𝑣 in 𝑏 and 𝑎 is not equal to 𝑏. Then what is the
+probability that encoded 𝑎 is a prefix of encoded 𝑏? Well encoded 𝑎 will be a prefix of encoded
+𝑏, if and only if 𝑎 ⨁𝑘 = 𝑏 holds. But this holds only if the value of key which is selected for
+𝑢 𝑢
+doing the encoding is actually the XOR of the last block of 𝑎 and the 𝑢𝑡ℎ block of 𝑏. And since
+the key for the encoding is chosen randomly from the set of 𝑛-bit strings, the probability that
+1
+indeed key satisfies this relationship is .
+2𝑛
+That means, the coding that we have seen is a very simple encoding, but it has a very powerful
+1
+property that it gives you a -prefix-free-encoding. Namely if a computationally bounded
+2𝑛
+adversary, who does not know the value of the random key 𝑘, it cannot come up with a bad pair
+of inputs (𝑎,𝑏), such that either the encoded 𝑎 is a prefix of encoded 𝑏 or vice versa.
+(Refer Slide Time: 18:33)
+So now let us see that how by using this randomized prefix free-encoding, we can convert block
+wise prefix free secure PRF to a block wise, fully secure PRF. And the idea is the same as we used
+for the case of deterministic encoding. The only difference is that instead of applying the
+deterministic encoding, we are going to apply the randomized encoding. So now we will be
+operating with 2 keys each of size 𝑛 bits.
+So that is why the overall key for the full block-wise fully secure CBC will be of size 2𝑛 bits and
+it can support a sequence of blocks consisting of up to ℓ blocks, where each block is of size 𝑛 bits
+and it will give you a fixed size output. For demonstration assume that we have message consisting
+of up to 3 blocks. So what we do is that the overall key for the CBC PRF is interpreted as 2 chunks
+of 𝑛-bit keys. So the first part is 𝑘 and with 𝑘 , we first do the encoding of the input, namely the
+1 1
+message 𝑚 is encoded as per the key 𝑘 via the randomized prefix free-encoding. And the size of
+1
+the encoded output and the size of the input remains the same, that is important. This is in contrast
+to the deterministic prefix free-encoding, where the encoded output consist of one more block
+compared to the number of blocks present in the input.
+And once we have the encoded input, we now apply the block-wise prefix free secure PRF with
+the second part of the key. So that is why we need 2 keys, one for doing the randomized encoding
+and one for doing the actual PRF computation. And whatever output we obtained from the block
+wise, prefix-free secure PRF, that is considered as the overall outcome of the block-wise fully
+secure PRF under the key 𝑘 ,𝑘 for the message sequence 𝑚.
+1 2
+Now intuitively, why this construction is secure, because what we have done is with very high
+probability, we have actually converted the input set of this CBC PRF into a prefix-free encoded
+set right. Even though it is not in principle, a prefix-free encoded set, the probability that an
+adversary without the knowledge of key 𝑘 would come up with a bad pair of inputs 𝑚 and 𝑚′,
+1
+such that the encoded 𝑚 is a prefix of encoded 𝑚′ or vice versa, is very, very negligible.
+And that ensures that overall construction looks like a normal PRF construction. The advantages
+of this way of constructing a block-wise fully secure PRF is that we do not need the length of the
+message to be known in advance. That is why we obtain now a streaming MAC or a streaming
+PRF. And we do not need any additional base PRF invocations. So we get rid of both the
+shortcomings that were there, when we were using a deterministic prefix free-encoding; it was not
+giving us a streaming MAC and we need to have one additional PRF invocation because the
+deterministic prefix free-encoding requires one additional block in the encoded output, but that is
+not the case here. However you need to pay a price here, the disadvantage is here is that you now
+need to operate with 2 keys, whereas if we see the deterministic prefix free-encoding, we were
+operating only with one key, so now you have a trade-off.
+(Refer Slide Time: 22:06)
+So now let us see how we go about constructing bit-wise fully secure PRF from block-wise fully
+secure PRF. So remember that our final goal is to construct a PRF or a message authentication
+code which can take a sequence of bits as input. So, till now the PRF or the MAC that we have
+constructed could take only blocks or sequence of blocks as inputs. So the idea behind constructing
+PRF which operates on a sequence of bits is that you first apply some unambiguous padding,
+depending upon whether the input bit string which you want to feed as an input to your PRF is a
+multiple of the block size of the base PRF or not.
+So for simplicity assume that the block size of the base PRF is 𝑛 bits. Now you want to design a
+PRF which I denote as 𝐹∗ , taking a key of size 𝑛 bits, and it can take any input bit sequence of
+CBC
+length up to 𝑛ℓ bits. And now there could be 2 possible cases, depending upon whether the input
+for this PRF 𝐹∗ it’s size is equal to some multiple of 𝑛 or not. So remember I am assuming that
+CBC
+the block size of my base PRF is 𝑛 bits.
+So case 1 could be when the input size of 𝑚 is some constant 𝑐 times 𝑛. And case 2 could be when
+the size of the input is not equal to any constant time 𝑛, that means it is not a multiple of 𝑛. So
+depending upon 2 cases, we operate the so called PRF 𝐹∗ that we are interested to construct in
+CBC
+2 different ways. So let us take case 1, in both cases we have to do a padding. So what we do in
+case 1? So for instance, imagine my message that I want to input here is of size 2𝑛 bits. That means
+I can divide it into 2 blocks of 𝑛 bits. And now I have to do an unambiguous padding, so in this
+case, actually I do not need to do a padding because my message is already a multiple of 𝑛 bits.
+But to indicate it to the receiver that actually I do not need to do a padding, what I am going to do
+here is I am going to add a dummy block consisting of 𝑛 bits starting with 1 followed by all 0s.
+So that is an indication from the sender side that actually I am not doing any padding. Now to
+operate 𝐹∗ in this case, what we are going to do is we are going to take a key 𝑘 which we will
+CBC 1
+soon see how exactly is computed. So remember that the key overall key for 𝐹∗ is just 1 key of
+CBC
+size 𝑛 bits. But what we are going to do is we are going to derive several sub-keys and depending
+upon whether we are in case 1 and case 2, we are going to use some subsets of those sub keys.
+So in this case, we use a sub-key which I call as 𝑘 . And then what we are going to do here is we
+1
+are going to operate our block-wise fully secure CBC PRF with 2 keys, each of size 𝑛 bits. And
+since it is a block-wise fully secure PRF it can take a sequence of blocks of 𝑛 bits, up to ℓ+1
+such blocks. And it gives you a fixed output.
+So, if you see the outer view of the PRF 𝐹∗ that we are going to construct here, it could take an
+CBC
+input of size 𝑛ℓ bits. And if my input size is already a multiple of 𝑛, that means it could have up
+to ℓ number of blocks. But if you see the inner invocation of the block-wise fully secure PRF then
+it could take up to ℓ+1 blocks of size little 𝑛 bits. You might be wondering that why this
+additional 1 block? This additional 1 block might come if actually your message size is already a
+multiple of 𝑛, in which case you need to add a full dummy new block of 𝑛 bits. So that is why the
+inner invocation of my block-wise fully secure PRF could take up to ℓ+1 blocks. So internally
+what I do is I operate my block-wise fully secure PRF and for doing that actually I first take the
+the padded message and I apply a prefix-free randomized encoding with the sub-key 𝑘 and then
+1
+I use another sub-key 𝑘 .
+0
+Again, we will see soon how exactly the sub-keys 𝑘 ,𝑘 are derived. So once we have the prefix
+0 1
+free-encoding of the padded message, we take the sub-key 𝑘 and then we run our block-wise fully
+0
+secure CBC and whatever comes out as the output, that is taken as the overall outcome of the bit-
+wise secure PRF 𝐹∗ under the key 𝑘 for the message 𝑚. This is case 1, when message length is
+CBC
+already a multiple of the block size of the base PRF.
+Let us see how the things are handed for case 2. So in case 2 imagine I have a message, which has
+1 full block of 𝑛 bits and the second block it does not have full 𝑛 bits. So again I have to do a
+padding here but here I do not have to add a new complete dummy block because it suffice for me
+to add a 1, followed by the required number of 0’s to ensure that I have the second block which
+also have 𝑛 bits.
+And then I use another sub key in this case, which I call 𝑘 , to do the prefix free-encoding of the
+2
+padded message. And then, internally, I invoke my block-wise fully secure PRF which will now
+only have up to ℓ number of blocks. Because I would not be adding any dummy block in case 2
+here. And whatever comes as an output that is taken as the output of my PRF 𝐹∗ for the input 𝑚
+CBC
+on the key 𝑘, so these are the 2 cases here.
+(Refer Slide Time: 28:08)
+Now let us see how exactly that sub-keys 𝑘 , 𝑘 ,𝑘 are derived. So remember that the overall key
+0 1 2
+for my PRF 𝐹∗ is just 1 key 𝑘 of size 𝑛 bits. So the keys 𝑘 , 𝑘 ,𝑘 are derived from the actual
+CBC 0 1 2
+key 𝑘 for the PRF 𝐹∗ by a sub-key generation algorithm, which will be publicly known. And
+CBC
+depending upon whether sender is in case 1 or is in case 2, it will derive the keys 𝑘 , 𝑘 ,𝑘 , but
+0 1 2
+depending upon whether it is case 1 or case 2, it is either going to use 𝑘 , 𝑘 or it is going to use
+0 1
+𝑘 , 𝑘 .
+0 2
+Now how the receiver is going to perform the operation. So imagine a message and a
+corresponding tag is sent to the receiving end and a receiver has to verify, whether the message is
+the right, whether the tag 𝑡 is the right tag on the message 𝑚 or not. And imagine that the receiver
+also have the same key 𝑘. So what the receiver is going to first do is that receiver is going to derive
+the sub-keys 𝑘 , 𝑘 ,𝑘 .
+0 1 2
+And then it has to remove the padding because remember, receiver is to first find out what exactly
+was the padding that sender has performed at it’s end. So to remove the padding, what is receiver
+is going to do is, it can start parsing the message from the right position to the left position and it
+makes a complete scan. And it stops scanning as soon as it encounters the first one when it is
+scanning from right to left. As soon as it encounters the first one, it knows that is the padding
+which has been done and it can remove and throw off the padding. And that can tell the receiver
+whether the receiver should operate as per case 1 or as per case 2. And I claim that this is an
+unambiguous padding. Namely the receiver strategy of scanning the message from the right
+position to the left position and looking for the first occurrence of the 1 and stripping of the first
+occurrence of one followed by all subsequent 0s is indeed and unambiguous padding for the
+receiver.
+Because if indeed we were in case 1 that means if sender has actually added a full dummy block.
+Then indeed the first occurrence of 1 when receiver will do the scanning will be when it is done
+with the entire last block, whereas if the sender would have been in case 2, for the receiver the first
+occurrence of the 1 will be in the last block itself and that is an indication it is in case 2.
+So once receivers identifies whether it is in case 1 or whether it is case 2, depending upon the
+required case it can verify that tag part for the message that it has received, either by operating the
+PRF 𝐹∗ with the sub-keys 𝑘 , 𝑘 or with the sub-keys 𝑘 , 𝑘 .
+CBC 0 1 0 2
+So that brings me to the end of this lecture. What we have done in this lecture is we have seen how
+to construct a message authentication codes for arbitrary long messages using fixed size PRF.
+And the approach for the construction is that we try to design secure PRF which can take arbitrary
+bit string as input and give you a fixed size output. If you can construct such PRFs which can
+operate over arbitrary sequence of bits and gives you a fixed size output. Then using such PRF we
+can easily get a message authentication code which can operate on bit strings as the input.
+And we have seen a candidate construction for a PRF operating on a sequence of bits, namely the
+CBC PRF. And we have seen several ways of constructing that CBC PRF namely, we have seen
+first how to construct a block-wise prefix-free secure PRF, which is secure against a weaker
+adversary. And then by applying different mechanisms namely encryption, deterministic, prefix
+free-encoding, randomized prefix free-encoding, we convert that weaker form of PRF, namely
+which is secure only against a prefix-free secure adversary into a fully-secure PRF, which is secure
+even against an adversary, which can make queries which does not constitute a prefix-free set. And
+then finally, we construct or convert this block-wise fully secure PRF into bit-wise secure PRF
+using the CBC mode. So now we have a tool for authenticating the messages and even to verify
+whether the received message has been received correctly or not.
+Namely if we have a sender and a receiver who have a shared key 𝑘 and if we have a message
+authentication code which can give you a fixed set size tag for arbitrary long messages. Then to
+authenticate the message sender can just compute a short or fixed length tag for that message. And
+along with the message, the tag can be communicated to the receiver. When receiver receives that
+tag and if the tag gets successfully verified with a key 𝑘, then that gives the guarantee to the
+receiver that it has originated from the same person who has the same key 𝑘 with which the tag
+verification is successful. So that is how the problem of authenticity and integrity are solved. I
+hope you enjoyed this lecture thank you.

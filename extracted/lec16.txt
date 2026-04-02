@@ -1,0 +1,342 @@
+Foundations of Cryptography
+Prof. Dr. Ashish Choudhury
+(Former) Infosys Foundation Career Development Chair Professor
+Indian Institute of Technology-Bangalore
+Lecture-16
+Modes of Operations of Block Ciphers Part I
+Hello, everyone, welcome to lecture 15. This will be the first part of the modes of operations of
+block ciphers.
+(Refer Slide Time: 00:34)
+And the roadmap for this lecture is as follows. We will see how to get efficient CPA-secure ciphers
+via 2 modes of operations, namely, the ECB mode and CBC mode; the remaining modes of
+operations we will see in the next module.
+(Refer Slide Time: 00:49)
+So, just to recall, in the last lecture, we had seen a candidate CPA secure encryption process for
+encrypting 𝐿-bit messages and the 2 drawbacks that we have identified in this encryption process
+are that the ciphertext size is large compared to the plain text. Specifically if 𝐿 and ℓ are same then
+the ciphertext is twice the size of the plaintext. And the second disadvantage here is that each
+instance of the encryption process requires a fresh randomness of little ℓ-bits.
+(Refer Slide Time: 01:21)
+So, that leads us to what we call as modes of operations of block cipher. And basically the goal
+here is the following. Imagine you are given a keyed function which could be either a pseudo
+random function or a pseudo random permutation or a strong pseudo random permutation. And
+the construction that you are given with, is a length-preserving function. Namely the block size
+and the output size are the same, say 𝐿. And for simplicity we assume that 𝐿 = 𝑛, but it could be
+any polynomial function of your security parameter. So you are given description of such a
+function 𝐹. And the goal here is the following. We have now a large message consisting of several
+blocks of 𝐿-bits. Namely, imagine you have ℓ number of blocks. And our goal is to come up with
+an encryption process where I can encrypt such large messages, such that resulted encryption
+process should be CPA-secure. And the resulted encryption process should have randomness usage
+as minimum as possible. The ciphertext expansion should be as minimum as possible and there
+should be a support for parallelism. That means, if there is a scope where I can encrypt multiple
+blocks in parallel, given that I have multiple computing processes available with me, then my
+encryption process should provide that support.
+And most importantly, the overall security of my encryption process should depend upon the
+minimal security assumption from the function 𝐹. That means it should suffice if my function 𝐹
+is just a pseudo-random function. That is our overall goal.
+(Refer Slide Time: 03:09)
+So let us see one of the ways of doing that. And then we will analyze, which of these following
+properties that I have listed here are achieved and which are not achieved. So this mode is called
+as the electronic code book, or ECB in short. And to demonstrate it, imagine I have a message
+consisting of 3 blocks of 𝐿-bits. So the way I am going to encrypt in the ECB mode here is as
+follows.
+Since I have 3 blocks of 𝐿-bits, each of them is going to be encrypted using the same key 𝑘. So I
+feed the same 𝑘 to 3 invocations of my underlying function 𝐹, so that is the key. And block input
+for the underlying invocations of the function 𝐹 are actually the blocks of the message, that means
+𝑚 goes as it is, as the block for the first invocation. Similarly, for the second invocation, 𝑚 goes
+1 2
+as it is, as the block input. And in the third invocation, 𝑚 serves as the block input and the resultant
+3
+output 𝑐 ,𝑐 ,𝑐 is basically what is my ciphertext. That means, the ciphertext will be the
+1 2 3
+concatenation of 𝑐 ,𝑐 ,𝑐 .
+1 2 3
+So, in general the encryption process here is the evaluation of the keyed function 𝐹 on the block
+𝑘
+input 𝑚 . And the decryption process here is basically the inverse of the keyed function 𝐹 under
+𝑖 𝑘
+the same key 𝑘, on the 𝑖𝑡ℎ ciphertext block 𝑐 , to recover back the 𝑖𝑡ℎ plaintext block. That means,
+𝑖
+you can see that in this case my function 𝐹 should be a keyed pseudo-random permutation, it
+𝑘
+should not be a many to one function otherwise the decryption will become ambiguous. Also
+another interesting property here is that my ciphertext size is exactly the same as the message size.
+So, if I have 3 blocks of 𝐿-bits each, then I have a ciphertext consisting of 3 blocks of 𝐿-bits each.
+Moreover, this encryption process or encryption mode supports parallelism. That means, if I have
+3 computing processors available with me, then 𝑐 can be computed independently of 𝑐 , which
+1 2
+can be computed independently of 𝑐 . That means, at the same time, in parallel, I can compute
+3
+𝑐 ,𝑐 ,𝑐 , same holds for encryption and for the description.
+1 2 3
+Now, let us answer the most important part, whether this ECB mode is CPA-secure or not? And
+the answer is absolutely no, because as you can see here, that this ECB mode is a deterministic
+encryption scheme. That means wherever the message blocks are getting repeated, and if I encrypt
+those repeated message block under the same key 𝑘, I am going to see the same ciphertext block,
+which is fundamentally against the principle that in order to achieve CPA security, my encryption
+process should be randomized. Since this encryption process is deterministic, no way I can claim
+that this encryption process is CPA-secure.
+(Refer Slide Time: 05:59)
+To give you a feeling of how insecure this ECB mode can be, Let us see a practical example. So
+suppose I want to encrypt an image using ECB mode. And since an image is basically a collection
+of pixels, what I can do is that I can imagine a group of pixels in my image as one block and feed
+it as the message block during the invocation of ECB mode.
+So consider the black and white image (the first image above), which I want to encrypt. And if I
+encrypt it using the ECB mode, the encrypted image will look like the second image above. And
+as you can see from the encrypted image, you have an absolutely clear pattern which is available
+in the encrypted image. And the reason it is happening is, wherever you have a group of black
+pixels, it will always produce the same kind of ciphertext and wherever you have a group of white
+pixels that will always produce the same kind of ciphertext. And that pattern will be clearly visible
+in the encrypted image. And if I send this kind of encrypted image over the insecure channel
+intercepted by an adversary, the adversary can easily find out what exactly is the underlying image.
+Ideally, if I want to encrypt the black and white image, using some so called secure mode, it should
+produce an encrypted image, similar to the third image above, where there is absolutely no pattern
+available in the encrypted image, irrespective of whether it is a white pixel that I am encrypting or
+whether it is a black pixel, I am encrypting.
+We will later see how exactly those secure modes look like. But for the time being, if I just focus
+on ECB mode, it is completely useless. The lesson that we learn from this example is that a block
+cipher, namely the function 𝐹 , should not be used directly to encrypt a message. And if you see
+𝑘
+the syntax of ECB mode, what we were actually doing, we were doing that mistake, we were
+directly encrypt the message using the invocations of 𝐹 , where the same key was getting used in
+𝑘
+all the invocations.
+So we should not do that. And if you recall our candidate CPA secure scheme, we never encrypted
+the message directly by feeding it to the function 𝐹 . We actually fed a random 𝑥-input to the
+𝑘
+function 𝐹 , generate the pad, which was XORed with the message, to produce the actual
+𝑘
+ciphertext. So that is the ECB mode, and clearly, it is not CPA-secure.
+(Refer Slide Time: 08:10)
+Now let us go to the second mode, which we also call as ciphertext block chaining, or CBC mode.
+And this mode was used in some older versions of the real world TLS protocol. Again, for
+demonstration, assume you have 3 blocks, each consisting of 𝐿-bytes. So the way we encrypt here
+is as follows. We first choose a random 𝐼𝑉, which we denote as 𝑐 and which is going to be a part
+0
+of the ciphertext. And the length of 𝑐 will be the same as the block size input of my underlying
+0
+function 𝐹 , that means 𝐿-bytes. And now I am going to encrypt 3 individual blocks by invoking
+𝑘
+3 invocations of my function 𝐹 , with the same key 𝑘. The first invocation of the function 𝐹 is
+𝑘 𝑘
+basically on the XOR of the message 𝑚 with the 𝐼𝑉, serving as the block. I obtain the output 𝑐
+1 1
+and the reason this mode is called as the ciphertext block chaining is that we are now going to do
+a kind of chaining process.
+The ciphertext block 𝑐 which I have obtained now, it is going to be chained and XORed with the
+1
+second block of my message. And the resultant XOR, serves as the block input for my second
+invocation of my function 𝐹 and gives me the output 𝑐 . And now this serves as the chain for the
+𝑘 2
+next block of the message, XORed with the third block, fed as a block for the third invocation of
+my function 𝐹 .
+𝑘
+And I stop with the ciphertext block 3, and my overall ciphertext will be 𝑐 concatenated with
+0
+𝑐 ,𝑐 ,𝑐 . So in general, if I want to do the encryption of the 𝑖𝑡ℎ block, then it is basically the
+1 2 3
+evaluation of the keyed function of 𝐹 , where the block input is XOR of the current message block
+𝑘
+and the previous ciphertext block. That is why the name ciphertext block chaining.
+And the random 𝐼𝑉 that we are selecting here at the beginning of the encryption has to be a part of
+the cipher text. If I want to decrypt 𝑖𝑡ℎ ciphertext block, the way I do that is I compute the inverse
+of the keyed function 𝐹 with respect to the same key. And if for instance, if I want to decrypt say
+𝑘
+𝑐 , I compute the inverse of 𝑐 with respect to the function 𝐹 , and if I invert, I basically obtain
+3 3 𝑘
+the XOR of 𝑚 and 𝑐 . And to cancel out the effect of 𝑐 , I just have to take the XOR of 𝑐 with
+3 2 2 2
+the recovered output. So that is what is the generic decryption of the 𝑖𝑡ℎ block. That means my
+function 𝐹 should be a key permutation if I want to unambiguously do the decryption part.
+𝑘
+Now, what is the overall ciphertext size here, well the number of blocks in the ciphertext is exactly
+the same as the number of blocks in the message plus an additional block for the 𝐼𝑉 part. That
+means in terms of message expansion, this is a minimal you can think of. This is significantly
+better compared to the candidate, PRF-based CPA-secure scheme, which we had seen in the last
+lecture. However, one of the drawbacks of this mode is that it does not support parallelism. So that
+means the encryption of the second block can happen only when the encryption of the first block
+has happened. Because I need that for the chaining purpose and so on.
+More importantly, this encryption process is a randomized encryption process, because every time
+I have a new message, the 𝐼𝑉 will be picked randomly, and which basically triggers the
+randomness in the entire chaining process. In fact, we can formally prove that if the underlying
+function 𝐹 is a secure PRP as per the distinguishability definition, then this mode of operation is
+𝑘
+indeed CPA-secure. And you can see any of the references, namely the book by Katz-Lindell or
+Boneh et al, for the actual proof. I am not going to give you the actual proof here.
+(Refer Slide Time: 12:16)
+Now let us see an interesting aspect of the CBC mode. So the way I have discussed the CBC mode
+till now is that I assumed that the number of blocks in the message is basically a multiple of the
+block length of your underlying 𝐹 . So imagine that the block length of the underlying function
+𝑘
+𝐹 is 𝐿-bytes. So there could be 2 cases with respect to the underlying message, which I want to
+𝑘
+encrypt.
+If the number of bytes in my underlying message which I want to encrypt is already a multiple of
+𝐿-bytes, then I can just divide my message into several chunks of 𝐿-bytes and do the CBC mode
+of encryption as I discussed.
+(Refer Slide Time: 13:01)
+But what if my underlying message is not a multiple of 𝐿-bytes. The length of the message is not
+a multiple of big L bytes. That means I have to now do some kind of padding before I actually
+encrypt my message. Because if I do not do the padding, I cannot apply the CBC mode of
+encryption. Because even if I divide my message into blocks of 𝐿-bytes, the last block will not be
+of length 𝐿-bytes. And hence, I cannot apply an instance of my underlying function 𝐹 . So what I
+𝑘
+am going to do here is I am going to discuss what kind of padding we have to use and apply to my
+underlying message before doing the CBC mode of encryption. So my padding mechanism has to
+be invertible. And it has to be unambiguous right. So let me discuss one of the important padding
+mechanism which we call as PKCS version 5 padding.
+And the idea here is let 𝑏 denote the number of bytes which I need to add in the last block in my
+message 𝑚. So that the overall padded message, its length become a multiple of 𝐿-bytes. So once
+I have identified the value of little 𝑏, what I basically do is I append 𝑏 number of bytes in the last
+block, and each of them represents the integer value 𝑏. Once I do this, the length of my padded
+message will be a multiple of 𝐿-bytes, which I can divide into several blocks of 𝐿-bytes. And now
+I can do my usual CBC mode of encryption.
+How I am going to do the decryption. Well, at the decryption end, the receiver will try to decrypt
+the last ciphertext block as per the usual CBC mode. And then what it is going to do is that once it
+recover the padded last block, namely 𝑚′ in this example, it is going to read the last byte value.
+2
+And from that last byte value, it is going to learn the value of 𝑏. And it will see whether the last
+recovered 𝑏 bytes indeed represents the byte value 𝑏. If that is the case, just strip off those last 𝑏
+bytes and the remaining thing will be the actual message which was encrypted and communicated
+by the sender. On the other hand, if the last 𝑏 bytes to not represent the integer value 𝑏, that means
+some error has occurred while sending the encrypted message and hence the receiver is going to
+output bad padding.
+Now, based on the encryption process and decryption process, you might be wondering that what
+should be the range of 𝑏? That means how many bytes need to be appended, so that my padded
+message, its length become a multiple of big 𝐿-bytes. And intuition says that the range of 𝑏 should
+from 0 to 𝐿−1. 0 because I might have a message whose length is already a multiple of 𝐿-bytes,
+and 𝐿−1 because I might have a message, where actually I need to append 𝐿−1 bytes. But it
+turns out that the range of 𝑏 cannot be from 0 to 𝐿 −1, because that is not going to lead to
+invertible padding. Because that might lead to ambiguity whether padding has occurred or padding
+has not occurred. The problematic case is 𝑏 = 0, a receiver cannot distinguish whether any padding
+has happened or not happened when it is decrypting. So that is why when 𝑏 = 0, actually we make
+𝑏 = 𝐿. That means if at the sender’s end, no padding is required, then to indicate in an
+unambiguous fashion to the receiver, sender is going to add a full block of 𝐿-bytes, each of them
+representing the integer value 𝐿. That is an indication to the receiver that actually no padding has
+occurred, and the entire last block has to be stripped off. So the range of 𝑏 is not 0 to 𝐿−1, but
+actually 1 to 𝐿. So that is the way we can actually do an encryption of arbitrary long messages
+using CBC mode of encryption by doing this padding. (Refer Slide Time: 17:09)
+Now, let me also discuss very interesting aspect of the CBC mode, what we call as stateful variant
+of the CBC mode. If you see the way CBC mode is defined, if we have 2 different messages, say
+𝑚 and 𝑚′ in sequence, one after the other, of course of different lengths, say for example, message
+𝑚 consisting of 3 blocks, followed by another message 𝑚′ consisting of 2 blocks, then this is the
+ideal way sender should have encrypted 𝑚 and 𝑚′. For encrypting 𝑚, sender should have picked
+some independent 𝐼𝑉, denoted as 𝐼𝑉 . And should have done the chaining part. And then if there
+1
+is another message, say a follow-up message 𝑚′, sender should ideally pick another independent
+𝐼𝑉, say 𝐼𝑉 and should have done the CBC mode of encryption. But a smart implementer might
+2
+imagine that if sender and receiver are synchronized, and if the same sender and the same receiver
+are going to do a sequence of several encrypted communication, then why don’t we maintain state?
+And what do I maintain mean by maintaining state here is that, why cannot we retain the last
+ciphertext block of the last message between the sender and the receiver and use it as the 𝐼𝑉 for
+the next message which sender is going to encrypt and communicate to the receiver. So that is
+what I mean by maintaining the state here. And actually if we do this, there is an advantage we get
+here. First of all, for the next message, namely 𝑚′, which sender wants to communicate, 𝐼𝑉 need
+not have to be picked; both sender and receiver will know that since they are using a stateful
+variant, 𝑐 is going to serve as the 𝐼𝑉. So that saves the randomness part. And it also provides
+3
+advantage in terms of bandwidth, because now 𝑐 need not be communicated again when 𝑚′ is
+3
+encrypted. It will be known anyhow to the receiver that the decryption needs to happen with respect
+to 𝑐 , so 𝐿-bytes need not be communicated because the size of 𝑐 would have been 𝐿-bytes. So in
+3 3
+that way, we are actually saving bandwidth. And now you might be wondering whether the stateful
+variant is indeed CPA-secure or not and intuitively you might feel that the stateful variant should
+be CPA-secure. Because if actually sender would have got a larger message 𝑀, which is a
+concatenation of 𝑚 and 𝑚′, then this is the way sender and receiver would have actually performed
+the CBC mode of encryption and decryption: 𝑐 would have served as the 𝐼𝑉 and it would have
+3
+been used for encrypting the message block 𝑚 and so on, that is the intuition. But based on
+4
+intuition we cannot formally say that whether a modified scheme is secure or not.
+(Refer Slide Time: 19:51)
+What we are going to now demonstrate is that the stateful variant is definitely not CPA-secure as
+there is an attack here. The attack basically stems from the fact that in the stateful variant, adversary
+is already aware of the 𝐼𝑉 which is going to be used for the future message, which is not the case,
+if the sender would have actually encrypted a long message, a single message consisting of both
+𝑚 and 𝑚′. In that case, adversary would not be aware of the 𝐼𝑉, which is actually going to be used
+for 𝑚 . But in the case when 𝑚 and 𝑚′ are treated as 2 different messages, namely a sequence of
+4
+messages, adversary is already aware of the 𝐼𝑉, which is going to be used for doing the chaining
+part for encrypting the message 𝑚′. That means, in some sense, it has the control over the
+randomness, which the adversary can exploit. And by asking encryption-oracle queries, it can
+completely identify whatever message block it wants to identify.
+So let us see the attack scenario here. Imagine we have a sender. And say the first message that it
+wants to encrypt is a concatenation of 3 blocks, each of 𝐿-bytes. It does it using a stateful variant
+of CBC mode. So, since the message 𝑚 is the first message which it was sending to the receiver,
+the 𝐼𝑉 will be picked randomly. And 𝑐 ,𝑐 ,𝑐 will be basically encryption of 𝑚 ,𝑚 ,𝑚 and say
+1 2 3 1 2 3
+there is a CPA attacker, which intercepts these encrypted packet. And now the adversary knows
+the relationship or the way 𝑐 ,𝑐 ,𝑐 have been computed. The adversary does not know the key 𝑘,
+1 2 3
+it is unknown for the attacker, but the adversary knows the underlying mathematics which is used
+to compute 𝑐 ,𝑐 ,𝑐 .
+1 2 3
+Now imagine the CPA attacker is under the following state: it somehow knows that the message
+𝑚 or the first block of the message 𝑚 is actually either 𝑚0 or 𝑚1. That is a prior information
+1 1 1
+somehow available with adversary. Now if the stateful variant of CBC mode is indeed CPA secure,
+then even if the adversary has this prior knowledge and adversary sees this encrypted
+communication, by just seeing the ciphertext block 𝑐 , adversary should not be able to figure out
+1
+whether it is an encryption of actually 𝑚0 or 𝑚1, except with probability 1 , even if the adversary
+1 1
+2
+gets access to the encryption oracle service. But now what we are going to demonstrate here is that
+if the sender and the receiver are using a stateful variant of CBC mode of encryption, how a smart
+CPA attacker can get encryption-oracle service and identify whether it is 𝑚0 which is encrypted
+1
+in 𝑐 or whether it is 𝑚1 which is encrypted. So that is what we are going to demonstrate.
+1 1
+Suppose the CPA-attacker asks for an encryption-oracle service for a new message 𝑚′, which
+consists of 2 blocks, say 𝑚 and 𝑚 and 𝑚 is selected in such a way that 𝑚 = 𝐼𝑉⨁𝑚0⨁ 𝑐 . The
+4 5 4 4 1 3
+reason why 𝑚 is selected like this, will be clear to you very soon. 𝑚 could be any arbitrary block
+4 5
+of 𝐿-bytes, I do not care about 𝑚 , but 𝑚 is selected like this.
+5 4
+And since we are in the CPA regime, we cannot prevent a CPA attacker from asking encryption
+oracle query for this kind of message. Now, in response, suppose sender is not aware of the fact
+that it is interacting with an adversary and it is influenced to actually encrypt the message 𝑚′,
+consisting of these 2 blocks 𝑚 and 𝑚 with the same key 𝑘, but using a stateful variant of CBC
+4 5
+mode of encryption.
+So, the encryption will now no longer consist of an 𝐼𝑉, because the 𝐼𝑉 for encrypting the message
+𝑚′ will be the ciphertext block 𝑐 . So adversary will know that the ciphertext block 𝑐 is the value
+3 4
+of the keyed function 𝐹 on the XOR of 𝑚 and 𝑐 . That is, 𝑐 = 𝐹 (𝑚 ⨁𝑐 ). And now if I
+𝑘 4 3 4 𝑘 4 3
+substitute the value of 𝑚 , the way 𝑚 has been picked by the adversary, the effect of 𝑐 cancels
+4 4 3
+out. And basically 𝑐 turns out to be the value of the keyed function on the XOR of 𝐼𝑉 and 𝑚0.
+4 1
+Now, adversary has also seen the value of 𝑐 . Because that was the encrypted communication,
+1
+which adversary has intercepted. And since my 𝐹 is a permutation, it is a keyed one-to-one onto
+𝑘
+mapping. So adversary knows that 𝑐 is going to be equal to 𝑐 , if and only if the message block
+4 1
+𝑚 is the same as 𝑚0, so it has all the information available with it to find out whether the
+1 1
+ciphertext block 𝑐 was an encryption of 𝑚0, or whether it is an encryption of 𝑚1. And with
+1 1 1
+probability one, our adversary is going to identify what exactly is the case. That is why we can no
+longer claim that the stateful variant of the CBC mode of encryption is CPA-secure. And this attack
+was indeed launched in one of the earlier version of the TLS protocol where the implementers by
+mistake thought that the stateful variant of the CBC mode will be CPA-secure, and they ended up
+deploying this. And this weakness was exploited by the attackers to launch what we call us a beast
+attack. And it is only later that this attack was formally identified and people realize that what
+exactly is the importance of formal proof. So the lesson that we learn from this example is that you
+should not make absolutely any modification to a crypto scheme which has been formally proved
+to be secure, even if the modifications look benign to you until and unless you have a formal proof
+for the security of the modified scheme.
+So that brings us to the end of this lecture. Just to summarize, we had seen 2 modes of operations
+of the pseudo-random permutations, namely the ECB mode, and CBC mode. The ECB mode is
+definitely not CPA-secure and not recommended to use in practice and the CBC mode is CPA
+secure. We have not seen the proof though, but you have to believe me that it is CPA secure. The
+disadvantage of the CBC mode is that it is not stateful, that means we cannot maintain the state
+across multiple messages, and it does not support for parallelism. In the next lecture, we are going
+to see 2 other modes of pseudo-random function and pseudo-random permutations which are CPA
+secure, and which actually get rid of the restrictions that are there or the drawbacks that are there
+with respect to the CBC mode.

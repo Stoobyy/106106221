@@ -1,0 +1,419 @@
+Foundations of Cryptography
+Prof. Dr. Ashish Choudhury
+(Former) Infosys Foundation Career Development Chair Professor
+Indian Institute of Technology – Bangalore
+Lecture – 28
+Cryptographic Hash Functions - Part II
+(Refer Slide Time: 00:32)
+Hello everyone, welcome to this lecture. So just to recall, in the last lecture we had seen the
+Merkle-Damgard paradigm for constructing collision-resistant hash functions for any size
+inputs and in this lecture we will see the stage 1 of the Merkle-Damgard paradigm, namely how
+to construct a fixed-length compression function.
+(Refer Slide Time: 00:49)
+So just to recall, pictorially this is how a Merkle-Damgard paradigm will take any fixed-length
+compression function ℎ which is collision-resistant and apply it iteratively to obtain a hash
+function which can hash inputs of any size. So now the interesting question is how exactly you
+obtain this fixed-length collision-resistant compression function ℎ at the first place? So
+pictorially, this function ℎ takes an input of size ℓ+𝑛 bits, which can be parsed as 2 inputs,
+an input 𝑚 of ℓ bits and another input 𝑡 of 𝑛 bits.
+It will compress it and gives you an output of size 𝑛 bits. So that is how you can interpret this
+fixed-length compression function and it turns out that there are 2 approaches to construct this
+function ℎ. The first approach is to design a construction based on number-theoretic hard
+problem or number-theoretic assumptions. So when we will start our discussion on number
+theory and public key cryptography, we will come back and we will see how to use some
+number-theoretic hardness assumptions to construct this function ℎ.
+This approach is not used practically because even though the constructions, their running time,
+they are polynomial in the security parameter, the actual running time when deployed in
+practice is of order of several magnitudes and that is why we do not use the instantiations of
+function ℎ based on number-theoretic hardness assumptions. Instead what we do is, we design
+constructions, we go for constructions based on block ciphers, we can take any of the existing
+block ciphers say AES, des or we can design dedicated block ciphers.
+These are the constructions, these are the instantiations of the function ℎ, which we use in
+practice. However interestingly the security proof of the constructions based on block ciphers,
+they are in very unconventional model. They are unconventional model in the sense, we make
+very strong assumptions from the underlying model and then give the security proof.
+(Refer Slide Time: 03:06)
+So let us see this approach of how to construct collision-resistant fixed-length compression
+function, from block ciphers. And there are several constructions available. We will see one of
+the constructions which is called as Davies-Meyer construction. So what you are given is a
+block cipher 𝐹 which you can interpret as a keyed pseudorandom permutation, taking a key
+from the key space and input 𝑥 from the block space and giving you an output, where the output
+and the block size are the same. Namely both of them belong to the set 𝒳 and using this we
+design a compression function ℎ, which I denote as ℎ , namely we can call it as Davies-
+𝐷𝑀
+Meyer compression function, which takes an input of size |𝒦|+|𝒳|, namely it takes 2 inputs,
+1 input is considered/interpreted as 𝑚 and other input is interpreted as 𝑡 and the output of this
+compression function is defined as 𝐹 (𝑡)⨁𝑡.
+𝑚
+We evaluate the block cipher with respect to the key 𝑚 and treating the 𝑡 part as the block and
+the output is again XORed with the 𝑡 part of the input of this Davies-Meyer hash compression
+function, so that is how this Davies-Meyer compression function is evaluated. So the interesting
+part here is that the message block in the hash chain (remember that this function ℎ is going to
+be plugged in in the hash chain of the Merkle-Damgard paradigm right when we are evaluating
+the overall hash function 𝐻. That is why pictorially I am representing this function ℎ consisting
+of 2 inputs, one input will be the block part of the message which we want to hash in the bigger
+message and one will be the 𝑡 part which will be coming from the outcome of the previous
+invocation of the ℎ function). The way we are designing this Davies-Meyer compression
+function is basically the message block on which we are going to operate this Davies-Meyer
+instruction will be treated as the key for the pseudorandom permutation of the block cipher. It
+need not be uniformly random.
+Because attacker could have full control over the bigger message which it want to hash as per
+the Merkle-Damgard paradigm and that means it gives the attacker full control over what
+exactly is serving as the key for the block cipher when a block cipher is internally used in the
+design of the Davies-Meyer compression function.
+However even though the adversary has the full control over the key which is used in the
+underlying instantiation of block cipher in this Davies-Meyer compression function, it can be
+proved that the overall construction of this Davies-Meyer compression function is indeed
+collision-resistant under special conditions. That means there is nothing to worry about here,
+even though you might be wondering that we have discussed that block ciphers remain secure
+only if the key is not known to the attacker and the key is uniformly random, but the way we
+are operating or using the block cipher in this Davies-Meyer compression function is that, the
+block of the message which we are going to use or apply the hash function ℎ, it is fully under
+the control of the adversary and that is actually serving as the key for your underlying
+instantiation of your block cipher and that need not be random. But still we can prove that
+under special conditions, the way the output of the Davies-Meyer construction is defined,
+overall the function in the Davies-Meyer construction that we have constructed here is indeed
+collision-resistant.
+(Refer Slide Time: 07:05)
+So here is how we have constructed the Davies-Meyer compression function and as I am
+continuously saying that we can prove the collision resistance of the Davies-Meyer
+construction under special assumptions, this is because we do not know how to prove the
+collision resistance of the Davies-Meyer construction that we have given, just assuming that
+the underlying block cipher is a strong pseudorandom permutation. It is not sufficient to just
+assume that the underlying function 𝐹 is a strong pseudorandom permutation and give a proof
+that the Davies-Meyer construction is indeed collision-resistant.
+However, interestingly the proof of the collision resistance of the Davies-Meyer construction
+is known in the ideal-cipher model which is kind of a hypothetical setting, because it makes
+very strong assumptions about your underlying block cipher. So let us see what exactly is this
+ideal-cipher model? So in ideal-cipher model, the underlying block cipher or the keyed
+permutation 𝐹 is abstracted as a collection of several truly random permutations, where each
+member of this family or each member of this collection is indexed by the underlying key with
+which we are going to operate the function 𝐹.
+So remember, the block cipher it takes a block input and a key input. So what basically we are
+assuming in this ideal-cipher model is that even though we are given the description of a single
+𝐹 function, as soon as we fix the value of 𝑘, that gives an instantiation of the 𝐹 function, which
+can be treated as one member of a bigger family. So different values of the 𝑘 which are used
+in your function 𝐹, will give you different members of the bigger family and that is why we
+are now considering that even though we are given the description of a single 𝐹 function, when
+used with different 𝑘, it gives you different members from a bigger family and that is what we
+mean by function 𝐹 abstracted as a collection of truly random permutations.
+The second property in this ideal-cipher model is that once we have a family member 𝐹 and
+𝑘1
+another family member 𝐹 , namely these are the instantiation of your block cipher with the
+𝑘2
+key 𝑘 and the key 𝑘 , the assumption here is that the family member 𝐹 and the family
+1 2 𝑘1
+member 𝐹 , namely the keyed permutations 𝐹 and 𝐹 , they are independent of each other
+𝑘2 𝑘1 𝑘2
+even if the keys 𝑘 and 𝑘 are dependent or related to each other.
+1 2
+That means even if it so happens that 𝑘 is almost the same as 𝑘 except say the last bit, the
+1 2
+assumption in this ideal-cipher model is that the function 𝐹 will be completely independent
+𝑘1
+in the sense, its output will be uniformly random and it will be completely independent from
+the outputs of the function 𝐹 . So that is the second property in this ideal-cipher model. So till
+𝑘2
+now there is nothing unconventional here that we are assuming about the function 𝐹.
+Because when we are assuming that function 𝐹 is a strong pseudorandom permutation, that
+means even though it is not a truly random permutation, it gives you pseudo randomness
+guarantee. That means we can assume that it behaves like a random permutation. But in the
+ideal-cipher model we are making slightly more stronger assumptions, we are assuming that
+each member of this bigger family is indeed a truly random permutation and independent of
+each other.
+The strongest property or you can call it as the most unconventional property in this ideal-
+cipher model is that no party or no entity in the system who is going to use a cryptographic
+primitive, which makes use of this block cipher will have access to the code of the function 𝐹
+and the code of the function 𝐹−1. That means if at all any entity wants to compute the value of
+the function 𝐹 with respect to some key, it will make oracle access or it will make oracle calls
+to the keyed permutation 𝐹 and it will just get back the value of the keyed permutation on the
+𝑘
+input for which it wants the value of the 𝐹 .
+𝑘
+In the same way if some entity wants to know the value of 𝐹−1 with respect to some input key
+𝑘 and some input 𝑦, then it can make just oracle call to the 𝐹−1 oracle and it will get back the
+corresponding output, but it will not get any access to the code of the block cipher. So that is
+the most unconventional assumption that we are making in the ideal-cipher model because in
+reality when we are designing the Davies-Meyer construction and instantiating it, we need the
+actual block cipher which we are going to plug-in in this construction of the Davies-Meyer
+construction.
+Every entity who is going to use that instantiation of the Davies-Meyer construction will know
+the code of the function 𝑘 including the adversary, but when we are analyzing the security of
+the Davies-Meyer construction, the assumption that we are making in the ideal-cipher model
+is that no one will be knowing the code of the function 𝐹, it is just a collection of several
+random members, if you want to talk to one random member, just make an oracle call.
+(Refer Slide Time: 12:17)
+So assume now we are in the ideal-cipher model, what we are going to prove is that this Davies-
+Meyer construction of fixed-length compression function that we have given here indeed is a
+collision-resistant function. So remember that indeed it is a compression function because we
+are taking an input of size 𝑛+ℓ bits and giving you an output of size ℓ bits, so it is a
+compression function.
+What we have to prove is that in polynomial amount of time, it is difficult for an adversary to
+come up with a pair (𝑚,𝑡) and (𝑚⋆,𝑡⋆), such that the output of the Davies-Meyer function is
+the same where the Davies-Meyer construction is using a block cipher. So since we are going
+to analyze the security of this compression function in the ideal-cipher model, any adversary
+who would like to find out a collision for this Davies-Meyer construction, it needs to evaluate
+the Davies-Meyer function on several messages of its choice, then only it could come up with
+a collision.
+To evaluate the Davies-Meyer function on messages of its choice, internally it needs to evaluate
+the function 𝐹 and 𝐹−1 as well, because we do not know what exactly is the strategy of the
+adversary; it may evaluate the underlying 𝐹 on several (𝑚,𝑡) pairs, it could evaluate the
+underlying 𝐹−1 also on several inputs of its choice, and then only it could come up with a
+corresponding collision.
+But since we are now in the ideal-cipher model what we are going to assume is that even the
+adversary who would like to evaluate the underlying 𝐹 and 𝐹−1 on inputs of his choice to
+come up with a collision for this Davies-Meyer function, will make oracle queries, because it
+would not be knowing the code of the function 𝐹 and code of the function 𝐹−1. So that is why
+to incorporate these oracle queries from the adversary to find out the collision, these oracle
+queries are incorporated in the hash-collision experiment when we analyze the security of this
+Davies-Meyer construction in the ideal-cipher model.
+So remember in the actual hash-collision experiment in the non-ideal-cipher model or in the
+standard model, adversary did not have to query anything, because it will be having access to
+the code of the function 𝐹 or 𝐹−1 if we are using any 𝐹 or 𝐹−1 in the design of the underlying
+hash function.
+But now since we are in the ideal-cipher model, even adversary's interaction with the function
+𝐹 and 𝐹−1 will be through oracle queries and that is why they also need to be incorporated in
+the modified hash-collision experiment. So the modified hash-collision experiment is as
+follows. So we now assume that both the experiment as well as the adversary will have oracle
+access to the family of the functions 𝐹 and the family of the functions 𝐹−1.
+𝑘 𝑘
+So you can imagine these oracles 𝐹 and 𝐹−1 are kind of lying in the sky, where no one can
+𝑘 𝑘
+see what exactly is the code of the function 𝐹 and 𝐹−1 inverse and if anyone wants to compute
+𝑘 𝑘
+the value of the function 𝐹 for any 𝑘 of its choice, it just shouts to the sky that please give me
+𝑘
+the value of this function 𝐹 on this input and it will see the value of 𝐹 on that input and same
+𝑘 𝑘
+way the interaction with 𝐹−1 is handled here. So that is why I am putting this family of
+𝑘
+functions 𝐹 and 𝐹−1 inside a box here.
+𝑘 𝑘
+No one can see what exactly is happening inside the box, all the interactions are going to be
+through an interface, you supply some input and you get back the output. So the modified hash-
+collision experiment is as follows. So remember the goal of the adversary is, it knows the
+description of your Davies-Meyer hash function, namely it knows that the Davies-Meyer’s
+hash function is basically 𝐹 (𝑡)⨁𝑡. The goal of the adversary is basically to come up with a
+𝑚
+pair (𝑚,𝑡) and (𝑚⋆,𝑡⋆), which constitutes a collision with respect to this Davies-Meyer
+function. But since we are in the ideal-cipher model, any value of 𝐹 which adversary would
+like to compute or any value of 𝐹−1 which the adversary would like to compute, will be made
+available through oracle queries. So imagine if adversary would like to know the value of 𝐹
+with respect to the key 𝑘 and on the input 𝑥 .
+𝑖 𝑖
+So, it can make an oracle query and what the oracle is going to return back is, it is going to
+return back the value of the function 𝐹 with respect to the key 𝑘 on the input 𝑥 , and if the
+𝑖 𝑖
+adversary sees this response, then basically what adversary sees is the value of the Davies-
+Meyer function on the input pair (𝑘 ,𝑥 ), because the value of the Davies-Meyer function on
+𝑖 𝑖
+this combined input (𝑘 ,𝑥 ), will be the value of the function or the block cipher 𝐹 on the input
+𝑖 𝑖
+𝑥 with the key 𝑘 , XOR with the input 𝑥 .
+𝑖 𝑖 𝑖
+But since adversary is in the ideal-cipher model, he cannot compute the value of 𝐹 (𝑥 ) and
+𝑘𝑖 𝑖
+that is why it has made an oracle query. So that is how the adversary is going to compute the
+value of Davies-Meyer functions on messages of its choice. It turns out that this is not the only
+way by which the adversary could compute the value of the Davies-Meyer function on inputs
+of his choice.
+It could take the help of the inverse oracle access as well, say for instance it can ask, hey inverse
+oracle give me the value of the inverse of the function under the key 𝑘 on the input 𝑦 and in
+𝑖 𝑖
+response what the oracle is going to do is, it is going to return back the inverse of this function
+on the input 𝑦 under the key 𝑘 , sorry for the typo here, it should be under the key 𝑘 , and once
+𝑖 𝑖 𝑖
+the adversary learns the inverse of this 𝑦 under the key 𝑘 , that gives him the value of the
+𝑖 𝑖
+Davies-Meyer function on the input (𝑘 ,𝑥 ). Because the way Davies-Meyer function is
+𝑖 𝑖
+constructed, the output of the Davies-Meyer function on this input (𝑘 ,𝑥 ) would be like this.
+𝑖 𝑖
+So by making oracle queries to the 𝐹 family and by making oracle queries to the 𝐹−1 family,
+𝑘 𝑘
+we can assume that the adversary is now going to compute the output of the Davies-Meyer
+function on several messages of its choice, namely polynomial number of messages because
+our adversary is polynomially bounded and now finally he submits a collision, namely a pair
+of inputs (𝑚,𝑡) and (𝑚⋆,𝑡⋆).
+The security definition here is that, we will say that this collision-resistant experiment is
+successful for the adversary in the ideal-cipher model if in this model where adversary is now
+making or given oracle access to the 𝐹 family and 𝐹−1 family, the probability that the
+𝑘 𝑘
+adversary could come up with a collision is upper bounded by a negligible function and the
+collision is now specific because now we are analyzing the collision with respect to the Davies-
+Meyer construction.
+So, the output of the Davies-Meyer construction for the (𝑚,𝑡) message which the adversary is
+submitted will be 𝐹 (𝑡)⨁𝑡. And the output of the Davies-Meyer function for the message
+𝑚
+(𝑚⋆,𝑡⋆) that the adversary has submitted will be 𝐹 (𝑡⋆)⨁𝑡⋆ . Our goal is to analyze what is
+𝑚⋆
+the probability that the condition 𝐹 (𝑡)⨁𝑡 = 𝐹 (𝑡⋆)⨁𝑡⋆ hold. The security definition is we
+𝑚 𝑚⋆
+will say that the Davies-Meyer construction is collision-resistant in the ideal-cipher model if
+the probability that any poly-time adversary could come up with a special (𝑚,𝑡) and (𝑚⋆,𝑡⋆)
+satisfying this condition is upper bounded by some negligible function.
+(Refer Slide Time: 20:15)
+What we are going to prove is that indeed the Davies-Meyer construction that we have given
+constitutes a collision-resistant function in the ideal-cipher model provided the size of the 𝒳 is
+sufficiently large. More specifically, what we are going to prove here is that any poly-time
+adversary or any adversary A issuing 𝑞 number of ideal queries altogether to the 𝐹 family and
+𝐹−1 family can find a collision with probability upper bounded by 𝑞(𝑞+1) .
+|𝒳|
+So here 𝑞 is the total number of queries which the adversary is allowed to make to the 𝐹 family
+and 𝐹−1 family. So it is not 𝑞 for the 𝐹 and 𝑞 for 𝐹−1. So if he is making 𝑠 number of queries
+to 𝐹 and 𝑡 number of queries to 𝐹−1, then 𝑠+𝑡 is basically 𝑞 and what we are going to prove
+is that in the ideal-cipher model, any poly-time adversary making 𝑞 number of queries, his
+success probability of finding a collision in the Davies-Meyer function is upper bounded by
+𝑞(𝑞+1)
+.
+|𝒳|
+So what we are going to do here is we consider the query numbers 𝑖, 𝑗, where 𝑖 < 𝑗. That means,
+assume that adversary has already queried up to 𝑗−1 queries altogether to the 𝐹 and 𝐹−1
+family and now he is making the 𝑗𝑡ℎ query and any time when it is making a query, the response
+for the query gives him the value of the Davies-Meyer function on some input pair, because
+that is we had already seen earlier.
+So if he is making queries to the 𝐹 family, then based on the response it gets the value of the
+Davies-Meyer function on some input or if he is making a query to the 𝐹−1 family, then again
+based on the response, it gives him the value of the Davies-Meyer function on some input. So
+let ℎ and ℎ denote the hash values, which adversary learn, based on the response of the 𝑖𝑡ℎ
+𝑖 𝑗
+and 𝑗𝑡ℎ query respectively. We are interested to compute the probability that ℎ = ℎ holds. So
+𝑖 𝑗
+now there could be 2 cases here. Assume that, the 𝑗𝑡ℎquery which the adversary is making is
+for the 𝐹 family. So when he is making a 𝑗𝑡ℎ query to the 𝐹 family, he is asking for the value
+of the family member 𝐹 on the input 𝑥 . So he will see the response which I denote as 𝑦 . And
+𝑘𝑗 𝑗 𝑗
+based on the response he basically learns the value of the Davies-Meyer function on some
+input, basically he learns the value of the Davies-Meyer function on the input (𝑘 ,𝑥 ). And that
+𝑗 𝑗
+is denoted by ℎ and this ℎ will be 𝐹 (𝑥 )⨁𝑥 . So we are interested to analyze what is the
+𝑗 𝑗 𝑘𝑗 𝑗 𝑗
+probability that the 𝑗𝑡ℎ hash value which the adversary has learnt by making this query to the
+𝐹 family, it is the same as the 𝑖𝑡ℎ hash value which the adversary has already learned while
+𝑘
+making the 𝑖𝑡ℎ query. And remember the 𝑖𝑡ℎ query could be either to the 𝐹 family or to the
+𝑘
+𝐹−1 family.
+𝑘
+So the probability that the 𝑖𝑡ℎ hash value which the adversary has learnt is the same as the 𝑗𝑡ℎ
+hash value which the adversary has just now learnt, is the same as the probability that the family
+member 𝐹 when evaluated at the input 𝑥 , gives output ℎ ⨁𝑥 . If that is the case then ℎ and
+𝑘𝑗 𝑗 𝑖 𝑗 𝑗
+ℎ will be the same. But since we are in the ideal-cipher model right, what is the value of the
+𝑗
+family member 𝐹 on the input 𝑥 ? Well it is a uniformly random value independent of each
+𝑘𝑗 𝑗
+other. It is a uniformly random value over the 𝒳 set and it is different from all the previous 𝐹
+𝑘𝑗
+values for which the adversary might have already asked the output value. So, remember we
+are in the case where 𝑖 < 𝑗, we are analyzing the probability with respect to the collision for
+the output of 𝑖𝑡ℎ query and 𝑗𝑡ℎ query. So in the worst case it may so happen that for all the
+previous, 𝑗−1 queries, the adversary might have asked for the value of the function family
+with respect to the key 𝑘 . In response, the adversary might have seen the output of the family
+𝑗
+member 𝐹 for various inputs and since 𝐹 is a permutation, when the oracle is giving him
+𝑘𝑗 𝑘𝑗
+back the response for the 𝐹 family on the 𝑗𝑡ℎ input, it has to be different from all the previous
+𝑘𝑗
+𝑗−1 outputs, that oracle has already returned to the adversary. So the probability with which
+this condition, namely the output of the 𝑗𝑡ℎ query under the key 𝑘 is equal to this, is always
+𝑗
+upper bounded by 1 . So that is the probability with which, by making the 𝑗𝑡ℎ query to
+|𝒳|−𝑗+1
+the 𝐹 function, the adversary can hope that it gets a collision with respect to the output of the
+𝑘
+𝑖𝑡ℎ query, which he had made in the previous interaction with the oracle.
+On the other hand, it may so happen that the adversary's 𝑗𝑡ℎ query is for the 𝐹−1 function. So
+it could ask for the value of the inverse, it could ask for the oracle service for this input, from
+the 𝐹−1 oracle and in response it gets back the output, basically it sees the inverse of the input
+𝑦 under the key 𝐹 right.
+𝑗 𝑘𝑗
+So he is basically asking for the access to the 𝐹−1 member on the input 𝑦 and it gets back the
+𝑘𝑗 𝑗
+output 𝑥 and based on that it learns the 𝑗𝑡ℎ hash value, namely the value of the Davies-Meyer
+𝑗
+function and that the output ℎ will be 𝑦 ⨁𝐹−1(𝑦 ) . Now in this case, what is the probability
+𝑗 𝑗 𝑘𝑗 𝑗
+that the 𝑗𝑡ℎ value which the adversary has learnt here is the same as the output of the 𝑖𝑡ℎ query
+which the adversary has already learnt in the previous interaction?
+Well, the probability of that is the same as the probability that your 𝐹−1function under the key
+𝑘 on the input 𝑦 , gives you an output which is same as XOR of ℎ and 𝑦 and again we can
+𝑗 𝑗 𝑖 𝑗
+run the same argument that we have done for the earlier case. Remember that in the ideal-
+cipher model, each of the family members 𝐹 and 𝐹−1, they are you truly random and
+𝑘 𝑘
+independent of each other.
+So that is why we can now safely conclude that the probability that ℎ = ℎ happens where ℎ
+𝑖 𝑗 𝑗
+is now defined like this, by adversary making an oracle call for the inverse function is upper
+bounded by 1 . So in both the cases, irrespective of whether the 𝑗𝑡ℎ query is for the 𝐹
+𝑘
+|𝒳|−𝑗+1
+function or the 𝑗𝑡ℎ query is for the 𝐹−1 function, the probability that the hash value which
+𝑘
+adversary learns due to this 𝑗𝑡ℎ query matches the output of the 𝑖𝑡ℎ query is upper bounded by
+1
+. So that is the fact we have established now.
+|𝒳|−𝑗+1
+(Refer Slide Time: 28:58)
+How many queries adversary is actually making here? We are making an assumption that
+adversary is making total 𝑞 number of queries, and what we have analyzed is that out of those
+𝑞 queries, what is the probability that a pair of distinct queries gives him a collision for the
+Davies-Meyer construction in the ideal-cipher model, that probability we have calculated just
+now. So now what we have to do is we have to apply the union bound, namely we have to take
+this probability and sum it up over all pairs of distinct 𝑖, 𝑗 where 𝑖 and 𝑗 ranges from 1 to 𝑞.
+So let collision be the event that by making 𝑞 number of queries to the family 𝐹 and 𝐹−1,
+adversary obtains at least one pair of collision. That means adversary obtains at least one 𝑖, 𝑗
+pair, where the ℎ value and ℎ values are the same. So it turns out that by applying the union
+𝑖 𝑗
+bound, the probability of collision can be easily upper bounded by ∑𝑞 ∑ 𝑗−1 Pr[ℎ = ℎ ].
+𝑗=1 𝑖=1 𝑖 𝑗
+What I can do is that, I can substitute the value of the inner summation because now I know
+that the value of each of the probabilities that is present in the internal summation is upper
+1
+bounded by , and since 𝑖 ranges from 1 to 𝑗−1 and there are 𝑗−1 such terms, so in the
+|𝒳|−𝑗+1
+1
+numerator we get 𝑗−1 and each of those probabilities is . So that is what we obtain and
+|𝒳|−𝑗+1
+if we further simplify, then we can replace this inequality by
+∑𝑞 𝑗−1
+, namely what we
+𝑗=1 |𝒳|−𝑞
+have done here is I can always replace each of this −𝑗+1 by −𝑞, because 𝑗 is always upper
+bounded by 𝑞.
+If I take out this summation finally, since 𝑗 ranges from 1 to 𝑞, I can upper bound the probability
+𝑞(𝑞+1)
+of event collision by . So now let us analyze this final inequality for 2 cases. If the
+2(|𝒳|−𝑞)
+number of queries which the adversary has made in this ideal-cipher model is upper bounded
+by the size of 𝒳 over 2, then we can do some simplification here and end up showing that the
+probability of collision is indeed upper bounded by 𝑞 times 𝑞 +1 over the size of 𝒳 set.
+On the other hand if the number of queries what the adversary has made is greater than the size
+of 𝒳 over 2, then trivially it so holds that probability of collision is upper bounded by this. That
+means it does not matter whether we are in case 1 or in case 2, in both the cases the probability
+of collision by making 𝑞 queries is upper bounded by 𝑞 times 𝑞 +1 over the size of 𝒳 and that
+establishes the fact that we have stated in this theorem.
+That means if 𝑞 is say some polynomial function in the security parameter and if |𝒳| is some
+significantly large quantity, say some exponentially large quantity in the security parameter,
+then overall this probability 𝑞 times 𝑞 +1 over the size of 𝒳 turns out to be a negligible
+function in the security parameter and that is why we can now safely conclude that the Davies-
+Meyer construction is collision-resistant in the ideal-cipher model and adversary by evaluating
+the Davies-Meyer function for 𝑞 number of messages in the ideal-cipher model could not come
+up with a collision except with a negligible success probability.
+So that brings me to the end of this lecture. Just to summarize in this lecture, we had discussed
+how to construct the fixed-length compression function and there are 2 approaches for that, one
+approach where we actually use number-theoretic hardness assumptions and we get provably
+secure guarantees in the standard model, but we do not opt those constructions in practice
+because the amount of computations which are involved in those constructions are of order of
+several magnitude.
+Rather we use constructions based on dedicated block ciphers or the existing block ciphers and
+we had seen one of those constructions namely the Davies-Meyer construction which is very
+simple, but it turns out that even though practically no attacks have been reported on that
+construction, we cannot prove the security of that construction just assuming that your block
+cipher is a secure block cipher or a strong pseudorandom permutation.
+We have to make very strong assumptions in our model, namely we have to assume that we
+are in the ideal-cipher model where block cipher is basically a family of several truly random
+permutations where the access to the block cipher is through oracle calls even for the adversary.
+Only if we make this ideal-cipher assumption model, we can prove the security of the Davies-
+Meyer construction. Thank you.

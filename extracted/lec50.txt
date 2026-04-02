@@ -1,0 +1,401 @@
+Foundations of Cryptography
+Dr. Ashish Choudhury
+Department of Computer Science
+Indian Institute of Science - Bangalore
+Lecture - 50
+CCA Secure Public Key Ciphers Based on RSA Assumption
+(Refer Slide Time: 00:30)
+Hello everyone. Welcome to this lecture. Just to recap, in the last lecture we had discussed CCA
+secure instantiations of public key ciphers based on Diffie-Hellman problems. In this lecture, our
+goal is to see CCA secure instantiations of public key encryptions based on RSA assumptions,
+specifically the roadmap for this lecture is as follows: we will see the malleability of the plain
+RSA, which will prove that plain RSA is not CCA secure. And we will consider padded version
+of RSA and prove its CCA insecurity, namely we will see a very interesting attack, which we call
+as Bleichenbacher’s attack and then we will see a candidate CCA secure instantiation of public
+key encryption based on RSA assumption, namely RSA OAEP.
+(Refer Slide Time: 01:12)
+So let us recall the construction of plain RSA public key cipher from RSA one-way trapdoor
+permutation. So you have the RSA trapdoor permutation scheme, which has its key generation
+algorithm. Basically, the key generation algorithm picks uniformly random n-bit prime numbers,
+p and q and compute the modulus N, which is the product of p and q. Then, given p and q, it
+computes the value of 𝜑(𝑁), namely |ℤ⋆|.
+𝑁
+Then, it picks e >1, such that gcd(e, 𝜑(𝑁)) = 1 and then given that gcd(e, 𝜑(𝑁)) = 1, we can
+compute the multiplicative inverse of e denote as d, 𝑑 ≝ (𝑒)(−1) 𝑚𝑜𝑑 𝜑(𝑁). Then finally, we
+set (N, e) to be the public key and (N, d) to be the secret key. The RSA function is a mapping from
+ℤ⋆ ⇒ ℤ⋆ and to compute the value of the RSA function on some input x, we basically compute xe
+𝑁 𝑁
+modulo N.
+On the other hand, if you want to compute the inverse RSA function, then it is a mapping from
+ℤ⋆ ⇒ ℤ⋆ operated with the secret key (N, d). To compute the value of the inverse function on
+𝑁 𝑁
+some input y, yd modulo N. Then, based on this we had seen an instantiation of public key
+encryption scheme, which we call as plain RSA cipher, where the key generation algorithm of the
+plain RSA is basically to run the key generation algorithm of the RSA trapped permutation scheme.
+And set (N, e) to the encryption key and (N, d) to be the decryption key. If there is a sender, which
+wants to encrypt a plain text 𝑚 ∈ ℤ⋆, then using the public key (N, e), it can produce RSA cipher
+𝑁
+text, which is me modulo n and the receiver which obtains the cipher text c on possessing the secret
+key (N, d) can decrypt a cipher text by computing yd modulo N.
+(Refer Slide Time: 03:17)
+Now what we are going to see is the malleability of plain RSA public key cipher. So, remember
+when we introduced a plain RSA, we saw that RSA encryption definitely does not provide you
+CPA security, because it is not randomized. If you encrypt the same plain text multiple times using
+the same public key, you are going to obtain the same cipher text. Not only that, we cannot reduce
+the security of RSA encryption directly to the hardness of the RSA problem because RSA problem
+requires that the underlying m should be a random element from ℤ⋆, but when we are instantiating
+𝑁
+RSA cipher, the underlying plain text, which sender is encrypting may not be a random element
+from ℤ⋆.
+𝑁
+And not only that, we also discussed that even if we do not aim for semantic security, namely for
+us it suffices if adversary does not learn the entire underlying plain text in its entirety and we are
+happy with that. Then, even in that case, there are several possible attacks, which can be lost on
+the plain RSA public key cipher. So, what we are going to now discuss is, we are going to consider
+the same requirement namely say, we are happy with all or nothing kind of security. We do not
+aim for indistinguishability based semantic security. We are happy if adversary does not learn the
+entire underlying plain text in its entirety.
+And we consider a scenario, where in my underlying application, sender is going to encrypt
+random plain text from the group ℤ⋆ using the RSA encryption scheme. What we are going to see
+𝑁
+here is that, even if we are using RSA for such an application, the plain RSA encryption process
+is malleable. If it is malleable, then obviously it is not CCA secure.
+So, to demonstrate the malleability of RSA cipher, consider a scenario, where we have a receiver,
+who has set up its RSA public key and obtained a corresponding secret key. And imagine, there is
+a sender, picks 𝑚 ∈ ℤ⋆ and encrypted it as per the plain RSA encryption process and imagine
+𝑟 𝑁
+we have now an active adversary who has eavesdropped this cipher text. So, the question that we
+want to now answer is, is it possible for this adversary to compute an RSA encryption of some
+message 𝛼 . m, where 𝛼 is known to the adversary and α∈ ℤ⋆. But the adversary does not know
+𝑁
+the value of underlying plain text m, which is encrypted in the cipher text c. So that is what is the
+goal of the adversary. 𝑐′ ≝ [𝛼𝑒 ∙𝑐 mod 𝑁]
+So adversary has to do some operation on the cipher text c, which has intercepted and from that,
+he has to do the computation in such a way that the modified cipher text should correspond to an
+RSA encryption of the plain text α times m and it turns out that it is very easy for an adversary to
+do that. So what the adversary can do is, it can compute a modified cipher text c’, 𝑐′ ≝ [𝛼𝑒 ∙
+𝑐 mod 𝑁].
+So here, everything is known to the adversary, which he requires for computing c’ and adversary
+knows α, because it is selected by the adversary. Adversary knows the public exponent e, because
+that is part of the public key, c is intercepted by the adversary. And again, the modulus N is also a
+part of the public key. So now it is easy to see that if we expand c, the cipher text, which has
+adversary has seen, that basically is nothing but me modulo N. Now I can bunch this αe . me and
+collectively write it as (α . m) e modulo N.
+And what exactly is (α . m) e modulo N? Well, that is basically is the RSA encryption of the plain
+text (α times m) using the plain RSA cipher. That means, if sender would have encrypted the plain
+text (α times m), then the cipher text as per the plain RSA cipher would have been c’ and that
+means, the RSA encryption process is not CCA secure, even if 𝑚 ∈ ℤ⋆, because we have shown
+𝑁
+that RSA encryption process is malleable.
+And as we had done for the case of El Gamal encryption scheme, where we had showed that since
+El Gamal encryption scheme is malleable, we showed an instance of the CCA experiment, where
+adversary can completely identify what is encrypted in the challenge cipher text by getting the help
+of the decryption oracle service. The similar exercise, we can do for the case of plain RSA cipher
+as well.
+In the CCA game, on receiving the challenge cipher text c*, adversary can compute an encryption
+of α times some challenge message m and get the decryption oracle service for this modified
+b
+cipher text. On decryption, it will learn the plain text α times m and since α is known to the
+b
+adversary, it can find out the message m , which is encrypted in the challenge cipher text. So, the
+b
+exact details I am skipping, but the overall idea here is that since the plain RSA cipher is malleable,
+we can never hope that it is CCA secure.
+(Refer Slide Time: 08:44)
+Next what we are going to discuss is, the CCA insecurity of even the padded RSA. So remember,
+plain RSA is not definitely CPA secure, because it is not randomized and during our discussion on
+the CPA security of RSA encryption scheme, we had discussed a potential way of making the RSA
+encryption process randomized by concatenating the plain text bit strings by random bit strings
+and mapping the padded thing as an element of the group.
+And then, computing an encryption of the resultant group element as per the RSA function. So we
+are going to see one of those variants of the padded RSA, which we call as RSA PKCS standard
+1, version 1.5, which is an instantiation of padded RSA proposed by the RSA lab and it was a very
+popularly used standard some years back until an attack has been proposed. So, the standard is a
+byte-oriented RSA standard, and everything is treated here in terms of bytes.
+So what is available in this encryption standard is the public key of the receiver, which is the
+modulus and a public exponent and imagine that the size, number of bytes in the modulus is k.
+And imagine the sender’s message is m and the standard allow that the sender’s message should
+be anything in the range of 1, 2 up to k – 11 number of bytes. So, the maximum number of bytes,
+which sender can encrypt as per the standard is k – 11. Of course, message has to have, the plain
+text needs to have at least 1 byte. So that is the number of bytes, which is allowed as per this
+encryption standard.
+Now what this encryption standard does is, basically it does a padding of the plain text along with
+some random string and with some publicly known stuff. Let us see how exactly the padding
+happens. Just to begin with, we put 2 bytes at the beginning here. The first byte represents the
+value 0. So, this is the hexadecimal representation of the integer 0 and the second byte represents
+the integer value 2 and this is publicly known. Now next what we do is, we select a random byte
+string consisting of up to k – d – 3 number of bytes, which is an uniformly random byte string,
+except that this byte string r should not contain the byte value 0. Other than that, it can contain any
+byte value.
+And the reason we are putting this restriction that this random stuff, which we are inserting here
+should not have the byte value 0 is to ensure unambiguous decryption. Now once we have inserted
+the random byte string r, that is followed by again a publicly known byte representing the integer
+value. So that tells you that why we require that random byte r which we have inserted, should not
+have the byte value 0.
+Because what we are doing here is that, we are actually creating a kind of sealing or boundary for
+the random byte string r, which we have inserted. On the left-hand side, the wall is created by the
+byte value 0. The left-hand side the boundary is created by the byte value 2 and on the right-hand
+side, the boundary is created by the byte value 0. Other than zero, anything else could be present
+in this byte string r and the number of bytes, which we can put in this byte string r is k – d – 3
+number of bytes.
+So, if we sum up all these things, we get the total number of things that we are actually now
+including the plain text including the publicly known bytes and including the random byte string,
+everything sums up to k. So, this overall thing is now represented as the padded plain text, which
+I denote by 𝑚̂ and now what we do is, we encrypt the padded message 𝑚̂ by treating ∈ ℤ⋆.
+𝑁
+Remember, even if this padded message 𝑚̂ is not an element of ℤ⋆, it is fine, because we have
+𝑁
+seen that the RSA function and the inverse function are mutually inverse of each other, even if the
+resultant element is an element of ℤ rather than ℤ⋆. So, it does not matter whether this padded
+𝑁 𝑁
+element 𝑚̂ ∈ ℤ⋆ or ∈ ℤ , we can safely apply the RSA encryption function to encrypt this padded
+𝑁 𝑁
+group element 𝑚̂ and resultant cipher text is c. So that is the way this byte-oriented RSA standard
+performs the encryption.
+To do the decryption, what the receiver is going to do is, if it receives a group element or it receives
+a cipher text c, what it performs is, it computes cd modulo N to recover back the padded group
+element 𝑚̂ and since it knows the expected format of 𝑚̂, it processes the 𝑚̂ as a sequence of
+bytes. Checks whether the first byte is 0 or not, second byte is 2 or not and then it starts scanning
+the random byte string, which sender would have potentially added in the message and then it
+looks for the boundary of the random byte string, namely where it ends as soon as the receiver
+obtains the byte value 0.
+That means receiver knows that the byte just before that marks the ending of the random byte
+string and now what the receiver checks is, whether everything in recovered 𝑚̂ is in the correct
+format or not. If the format in the recovered 𝑚̂ is not in the same way that the receiver expects,
+namely if the first byte is not 0 or the second byte is not 2, or there is problem in the formatting of
+the random byte string, then the receiver outputs error message, else what it does is, it simply strips
+off the first byte, the second byte, and the random byte string and the auxiliary byte string 0 and
+the remaining thing is treated as the recovered plain text. So this is how this byte oriented RSA
+standard operates.
+(Refer Slide Time: 15:27)
+Now what we are going to show is that, if we implement this, if we use this byte oriented padded
+RSA standard against a CCA attack, then it is completely in-secure and this attack is called
+Bleichenbacher’s attack attributed to the name of the inventor of this attack. So, the attack is
+explained as follows: imagine, we have a receiver, who has obtained its secret key and it has set
+up its public key available in the public domain and imagine there is a sender which has message
+m consisting of k- up to k – 11 number of bytes.
+So does the padding of the message, which it wants to encrypt as per the given standard and obtain
+the padded mapped group element 𝑚̂. and what it performs is, the encryption of the padded group
+element as per the RSA function. Now imagine, there is malicious adversary (active adversary),
+who obtain this cipher text and now what this adversary does is, it exploits the malleability of the
+underlying RSA function.
+So what it does is, it picks a 𝑠 ∈ ℤ⋆ and it computes a modified cipher text 𝑐’ = 𝑠𝑒.𝑐 𝑚𝑜𝑑 𝑁,
+𝑟 𝑁
+which adversary has intercepted. Then it forwards this modified cipher text c’ to the receiver
+pretending as if this message is coming from the so-called sender and wait to see the receiver’s
+response.
+So as per the syntax of this padded RSA, the modified cipher text will be decrypted as c’ raised to
+power d modulo N, which will give the receiver the message s time 𝑚̂, not actual 𝑚̂. Because
+now the cipher text c’ is not the encryption of m, rather it is an encryption of s time the padded
+element 𝑚̂. So I call that recovered thing as 𝑚̂’ and now what the receiver is going to do is,
+receiver will check whether the padding is correct in the recovered group element 𝑚̂’ or not.
+If the receiver finds that the padding is not in the correct format, then the receiver is going to throw
+an error message and if the adversary sees that the receiver is throwing an error message, then the
+adversary gets the information that the first two bytes of the recovered message, which the receiver
+has recovered namely 𝑚̂’ are not the byte value 0, followed by the byte value 2, because only if
+the first two bytes of the recovered 𝑚̂’ are not 0 and 2, then only the receiver would have thrown
+the error message.
+So this is kind of some information, which adversary learns by getting the decryption oracle service
+from the receiver by making a decryption oracle request for the cipher text c’. Now what the
+adversary can do is, adversary can send several such modified c’ with different values of s, and by
+observing the behavior of the receiver for each of the modified cipher text, which adversary has
+forwarded to the receiver, adversary learns some equations.
+Basically, it learns some information about the underlying unknown plain text m and the value s,
+which adversary has picked and it turns out that by sending sufficient number of such modified
+cipher text and seeing the response of the receiver, adversary ends up learning the entire original
+plain text m, which sender had encrypted as per this RSA standard. That clearly shows that this
+RSA standard is not CCA secure.
+Now it is easy to see that attack scenario here, the attack principle here is similar to the padding
+oracle attack, which we had seen in the context of CBC mode of encryption, when we were
+discussing the symmetric key encryption scheme. There also, adversary was basically modified
+the cipher text, forwarding it to the receiver and based on the response of the receiver, whether
+receiver is throwing back padding error message or not.
+Our adversary was learning something about the underlying cipher text, right, underlying plain
+text. The similar principle now adversary is carrying out in the context of this public key RSA
+standard.
+(Refer Slide Time: 20:01)
+So that brings us to the question that do we have any CCA secure instantiation of public key
+encryption scheme based on RSA function and it turns out that indeed we have one such candidate,
+which we call as RSA OAEP. Basically OAEP stands for optimal asymmetric encryption padding,
+because this is a kind of padding, which we performed on the bit string, which we want to encrypt
+as per the RSA function before actually doing the encryption as per the RSA function.
+The padding is done as follows: the plain text space supported by this RSA OAEP consists of bit
+strings of length l bits, where l is publicly known. In this padding scheme, we know that description
+of some publicly known hash functions G and H: 𝐺:{0, 1}𝑘0 → {0, 1}ℓ+𝑘1 and 𝐻:{0, 1}ℓ+𝑘1 →
+{0, 1}𝑘0. And we assume that the summation ℓ+𝑘 +𝑘 < ||𝑁||, which is going to be used to
+0 1
+compute the value of RSA function.
+So the way we do the encryption in this RSA OAEP encryption process is as follows: imagine,
+sender has a plain text m, consisting of l number of bits. So it has to do the padding of this message,
+as per this OAEP padding to obtain a group element 𝑚̂. Basically this OAEP padding or encoding
+is nothing but 2 round Feistel network, where in one of the rounds, we use the function G as the
+round function and in the second round we use the function H.
+So to begin with, the sender appends 𝑚||0𝑘1 and this is publicly known and this will be considered
+as the current left half for the Feistel network and the current right half for the Feistel network is
+𝑟 ∈ {0, 1}𝑘0. So that is how we can interpret a current left half and the current right half as per this
+OAEP padding and now what we do is, we apply the round function G and remember as per the
+syntax of the Feistel network, the current right half goes and becomes the next left half and next
+right half is obtained by xoring the current left half with the output of the G function on the current
+right half. So that is how we obtain the next right half.
+That completes the round 1 of the OAEP padding and in the second round, what we do is, we use
+the function H as the round function. So the current right half goes and becomes the next left half.
+And current left half is ⨁ with the output of the H function on the current right half and that
+becomes as the next right half. The concatenation of the next left half and the next right half is
+treated and interpreted as an element of either ℤ⋆ or ℤ depending upon whether it is relatively
+𝑁 𝑁
+prime to your modulus or not and we call that resultant element as 𝑚̂.
+So as per the Feistel network nomenclature, it is easy to see that my resultant s part in the element
+𝑚̂ will be 𝑠 ≔(𝑚||0𝑘1)⨁𝐺(𝑟). Whereas the t part of 𝑚̂ is 𝑡 ≔𝐻(𝑠)⨁𝑟. We do the encryption by
+mapping m to 𝑚̂ as per the OAEP and then computing the output of the RSA function on the
+element 𝑚̂.
+To do the decryption, what we do is, we decrypt and obtain cipher text by computing the inverse
+RSA function and parts are obtained 𝑚̂ as left half and right half. We know that what should be
+the expected left half and what should be expected right half and then we invert the Feistel network.
+So, we know that to compute r, we have to compute 𝑡⨁𝐻(𝑠). We have already obtained t, H is
+publicly known, so we can compute H(s).
+And once we have obtained r, we can obtain m’, right, namely the actual left half to begin with,
+which is nothing but 𝑠 ⨁ 𝐺( 𝑟). Then we check whether the recovered left half is of the form bit
+string of length l bits, which I denote as star, followed by k number of zeros or not, because that
+1
+is what ideally should be the case, if everything would have happened perfectly. So if the recovered
+m’ portion, if the recovered left half portion is not of this form, we give an error message that reject
+the cipher text. It is an invalid cipher text. Otherwise, what we do is, we strip off the k number of
+1
+zeros and whatever is there the number of l bit string that we have recovered in the m’ part is taken
+as the output plain text.
+So now let us try to argue about the CCA security of this RSA OAEP encryption process. So, the
+theorem that we can prove is that if the RSA assumption holds, then this RSA OAEP cipher is a
+CPA secure cipher in the random oracle model. So, the proof is really involved and subtle here, so
+what we are going to discuss is only the high-level ideas of the proof here. The full details of the
+proof, you can obtain in the manuscript by Boneh and Shoup.
+So the idea behind the CPA security proof is that if any adversary participates in the CPA game
+against this RSA OAEP encryption process, then our challenge plain text, which has been
+encrypted in the challenge cipher text remains hidden if the adversary does not query for G(r ),
+because the actual plain text m, which is encrypted in the challenge cipher text would have been
+⨁ G(r ). Since we are in the random oracle model, the function G is instantiated as a random
+oracle, where the adversary does not know the code of the function G.
+So now the question is what is the probability that adversary indeed queries for G(r ). So, there
+could be two ways. One option could be adversary guesses the value of the randomness, which has
+been used by the challenger and a success probability of guessing the r is 1/ 2 k0 and it is negligible
+if we set k to be some theta function of a security parameter.
+0
+On the other hand, the other way, the adversary could have queried for the G( r) is that if the
+adversary would have queried the H oracle on the input s. Because if you see the structure of the
+OAEP, 𝑟 ⨁ 𝐻(𝑠). So basically 𝐺(𝑟 )⨁ 𝑠 so until and unless 𝑟 ⨁ 𝐻(𝑠). So, if adversary would
+have queried for H(s), then probably, we can hope that adversary would have learned r. But to
+query for H(s), basically adversary has to recover the s portion from the cipher text c.
+So remember the cipher text c is nothing but the output of the RSA function on the concatenated
+input s followed by t. Sorry, it is output of the RSA function on the input s concatenated with t. So
+the only way adversary could have queried the H oracle on the input s is, if it would have recovered
+s from the RSA OAEP encryption of s concatenated with t. And it turns out, we can prove formally
+that if we set k and k appropriately, then this is nothing but equivalent to solving the RSA
+0 1
+problem.
+But since we are assuming that the RSA assumption holds, it is very unlikely that adversary will
+be able to recover s and hence it is very unlikely that it would have queried the H oracle on the
+input s. So that is the overall idea of the CPA security proof. But formalizing this idea into the
+exact formal details is really challenging and due to interest of time and since the proof is out of
+scope of this course, I am excluding the formal details.
+(Refer Slide Time: 28:55)
+Interestingly, we can prove that this RSA OAEP is also CCA secure in the random oracle model.
+If we assume that the RSA assumption holds in my underlying group. So if we play the CCA game
+against this encryption process, then the extra advantage adversary now have is that it has got
+access to the decryption oracle service. It can submit any cipher text and see the decryption of that
+cipher text as per this RSA OAEP encryption process.
+What we can prove is that any DO queries for the cipher text c, which adversary submits can be
+of one of the following two types. Class 1 can be adversary has itself computed c, by itself picking
+some message m and encrypting it as per the RSA OAEP standard. If that is the case, then
+submitting DO query for a cipher text c gives absolutely no new information to the adversary,
+because adversary will already know what exactly will be the decryption of the cipher text c.
+Because it itself has prepared the cipher text c from the plain text m. So it will know the output of
+the DO oracle on such c’s will be the m, which it has picked.
+The second class of DO queries could be where adversary has computed some random bit string
+arbitrarily in some random fashion. So what we can prove is that, if that is the case, then with a
+very high probability that arbitrarily prepared cipher text c, which has been submitted to the
+decryption oracle, when decrypted will turn out to something m’ of the form, where the k number
+1
+of zeros are not present after the l number of bits in the recovered m’. If that is the case, then
+remember as per the syntax of the OAEP decryption, the decryption oracle will simply reject such
+cipher text and adversary will learn nothing new at all.
+So in summary what we can say is that if we use the RSA encryption process, then it is very
+unlikely that the decryption oracle service is going to be useful for the adversary, because the
+adversary submits decryption oracle query of type 1. It learns absolutely nothing, whereas if it
+submits decryption oracle queries of type 2, then with very high probability, they are going to be
+rejected by the decryption service and we are back to the CPA world, where we had already seen
+a high level overview that why the scheme is CPA secure.
+(Refer Slide Time: 31:30)
+So now we have a CCA secure instantiation of RSA public key encryption scheme, but what we
+can do is the RSA OAEP standard can be useful only as long as the sender has a message of size l
+bits. But if the sender has a message of size more than l bits, then we can do better and go for a
+hybrid version of RSA encryption scheme, which is CCA secure. The idea here is basically to
+design a CCA secure key encapsulation mechanism based on the RSA function, whose security
+we can prove in the random oracle model.
+If we can come up with such a CCA secure key encapsulation mechanism, then by generically
+combining it with any CCA secure symmetric key encryption process, we can obtain hybrid public
+key encryption scheme based on the RSA function. Here are the details of the CCA secure key
+encapsulation mechanism based on the RSA function.
+So, imagine receiver is there, who wants to set up its public key and secret keys. So what it does
+is, it runs the key generation algorithm of the RSA trapdoor permutation, obtain the public key and
+a secret key, and it sets its public key and along with this we assume that public description of a
+hash function or a key derivation function mapping the elements of ℤ⋆ to the key space of the
+𝑁
+symmetric key encryption scheme is publicly available. So that is what is the key generation
+algorithm of the key encapsulation mechanism. Run the RSA key generation algorithm, set up the
+public parameter, retain the secret key and along with that make the description of the key
+derivation function public. So that is the key generation algorithm.
+Now imagine, there is a sender, which wants to run encapsulate a key. So what the sender does is,
+it picks a random element from the group ℤ⋆, which we call as x and it computes an encapsulation
+𝑁
+of that x as per the RSA function. Namely, it computes c, which is xe modulo N and then it maps
+the group element x to the key space by applying the key derivation function on the group element
+x and encapsulation c is sent to the receiver. So that is what is your encapsulation algorithm.
+Now to decapsulate this encapsulation c, what the receiver has to do is, it has to compute the RSA
+inverse function on the encapsulation c to get back the group element x. And once it obtains the
+group element x, it can apply the publicly known hash function of the key derivation function to
+obtain back the same encapsulated key k. So that is what is your decapsulation algorithm.
+So on a very high level, it looks very simple and what we can prove is, if the RSA assumption
+holds with respect to this GenRSA function, then the our of construction is a CCA secure
+instantiation of key encapsulation mechanism in the random oracle model. So let us formally prove
+that.
+Imagine we have an adversary participating in the CCA game against the key encapsulation
+mechanism and since we are in the random oracle model, at the beginning of the experiment, a
+random function H will be instantiated and both the challenger as well as the adversary will have
+oracle access to this random function. What the challenger will do, it will run the key generation
+algorithm, obtain the public key and a secret key.
+And then it will run the encapsulation algorithm to obtain a key and its encapsulation and a way
+this key and encapsulation would have been computed, will be as per the steps of the key
+encapsulation algorithm. Namely, it will pick a random group element, compute its output of the
+RSA function on that x and it will map that x to the key space 𝒦 and then it will prepare a challenge
+for the adversary by tossing a fair coin.
+If the coin is 0, then 𝑟 ∈ 𝒦 . Otherwise the challenge is said to be the key k, which is encapsulated
+𝑟
+in c and now the challenge is thrown to the adversary, namely the description of the public key (N,
+e), the encapsulation c and a key 𝑘̂. Adversary has to find out, whether 𝑘̂ is generated as per the
+method b = 0 or as per the method b = 1.
+Since we are in the random oracle model, adversary could ask the output of the H oracle on
+polynomial number of group elements and then since we are in the CCA world, adversary can ask
+for the decapsulation oracle service by submitting polynomial number of elements c’s from the
+i
+group, which should be different from the encapsulation c and as per the rules of the CCA game,
+the challenger has to decapsulate all such encapsulations. And each of those response will be
+nothing, but the output of the H[cd modulo N]. Then, finally the adversary submits its response.
+i
+So, the underlying idea behind a security proof here is the following. If we are assuming that the
+RSA assumption holds, then computing the exact x from the c is difficult, because that precisely
+an instance of the RSA problem. Now since the adversary is given the access to the H oracle, the
+probability that adversary could guess the x and ask the output of the H oracle on that x is very,
+very small, right. So that comes from the assumption that RSA assumption is true. It turns out that
+even though the adversary is now given the advantage of asking decapsulation queries for any 𝑐̃ ≠
+𝑐, it reveals nothing about the actual x.
+Because the result of every such decapsulation query will be the output of the H oracle on some
+input 𝑥̃, where 𝑥̃ ≠ 𝑥, which has been used by the challenger. So overall, we get the conclusion
+that the probability that the adversary queries for H of x is very, very negligible and if adversary
+has not queried for H(x). Then it does not matter whether we are in the world b = 0 or whether we
+are in the world b = 0, 𝑘̂ is uniformly random element from the viewpoint of the adversary, which
+proves that this key encapsulation mechanism is CCA secure.
+So that brings me to the end of this lecture. To summarize, in this lecture, we had discussed the
+malleability of the plain RSA cipher and we also discussed the Bleichenbacher’s attack on one of
+the versions of padded RSA. We also discussed a CCA secure instantiation of RSA public key
+encryption scheme based on OAEP padding and finally we saw an instantiation of CCA secure
+key encapsulation mechanism based on RSA function, whose security is in the random oracle
+model. Thank you!

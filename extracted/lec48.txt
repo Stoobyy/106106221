@@ -1,0 +1,343 @@
+Foundations of Cryptography
+Dr. Ashish Choudhury
+Department of Computer Science
+Indian Institute of Science – Bangalore
+Lecture – 48
+CCA Secure Public Key Ciphers
+(Refer Slide Time: 00:34)
+Hello everyone, welcome to this lecture. Just to recap, in the last lecture we have discussed
+rigorously the notion of CPA security in the context of public encryption schemes. So the plan for
+this lecture is as follows. We will introduce the notion of CCA security for public key
+cryptosystems. We will discuss the motivation for studying CCA security, considering real world
+scenarios. We will see the formal definition of CCA security Then we will see the CCA security
+definitions for key-encapsulation mechanism and then we will see a generic construction of CCA
+secure public key cipher, from any CCA secure key-encapsulation mechanism and any CCA
+secure symmetric-key cipher.
+(Refer Slide Time: 01:13)
+So let us begin our discussion with the difference between the passive adversary model and an
+active adversary model, in the context of public-key setting. So if we consider the passive
+adversarial, then the scenario is the following. So imagine we have a receiver here who has done
+the key generation and he has set up its public key, made it available in the public domain. And
+we assume that an authenticated copy of receiver’s public key is available in the public domain.
+And using it, say a sender encrypts a sequence of messages say 𝑚 to 𝑚 , and the resultant cipher
+1 ℓ
+text are communicated over the channel. Then in the passive model we assume that the adversary
+has the capability to only read the ciphertexts, it cannot change the ciphertext contents, it cannot
+change their ordering, it cannot introduce new ciphertext and so on. Whereas if we go in the active
+adversarial model then the adversary is more powerful in the sense it can not only read the
+ciphertexts, but it can change the cipher text contents, it can insert new ciphertext on its behalf or
+pretending that as if they are coming from the sender, it can delete the ciphertexts communicated
+by the sender, it can reorder the ciphertexts and it can do any other any kind of attack which you
+can think of. So it is a more powerful adversarial model compared to the passive adversarial model.
+And just to recall, we have seen the difference between the passive adversarial model and the
+active adversary model in the context of symmetric key setting. So right now we are now doing
+the same discussion in the context of public key setting. And it turns out that compared to the
+private-key setting, malicious or active adversaries are more of a concern in the public key setting.
+And this is because of the fact that in the public-key setting, anyone can compute or communicate
+with a receiver just by accessing receivers public key, because in the public key setting the
+encryption happens using the public key of the receiver and since it is going to be available in the
+public domain, if I am an adversary and I want to compute ciphertext and send it to the receiver, I
+can do that. This is in contrast to the private key setting, where if I am an adversary and I do not
+have the symmetric key which is available between the sender and the receiver, then it is very
+unlikely for me to come up with a valid cipher text and send it to the receiver on the behalf of the
+sender, if I am using an authenticated encryption scheme. So that means malicious adversaries are
+really more of a concern in the public key setting compared to the private key setting.
+(Refer Slide Time: 03:56)
+So that motivates us to study CCA attacks in the context of public key world. So what we are going
+to do next is, we are going to see some real world scenarios where indeed CCA attacks can be
+launched. So consider this example where say a password is shared between a user and the bank’s
+public key is 𝑝𝑘 and its secret key is 𝑠𝑘. And its public key 𝑝𝑘 is available in the public domain.
+And the usual protocol between a legitimate user and a bank is as follows.
+So if a user wants to initiate a session with the bank then the first thing the user does is it encrypts
+its password using the public key of the bank using some public key encryption process. And the
+resultant cipher text is communicated over the channel. And on receiving the encrypted password,
+the bank decrypts the encrypted password and compares it with the password that it has stored
+with itself. And it gives an error message, namely incorrect password, if it finds that on decryption
+that recovered password, namely 𝑚, is not the same as the password 𝑝𝑤𝑑, which is stored at the
+bank’s site.
+(Refer Slide Time: 05:15)
+So this is a standard protocol. So now let us see what happens if you take this simple protocol in
+the malicious adversarial model. So imagine we are given an adversary, who is an active adversary
+and who has eavesdrop upon the encrypted password 𝑐. It knows the public key of the bank because
+its available in the public domain, but the adversary is not aware of the password which is
+encrypted in the cipher text 𝑐. And its goal is to find out what exactly is the password.
+Now what the adversary can do is, it can take the ciphertext 𝑐 which has been communicated by a
+legitimate user to the bank and it interrupts the communication. And what it does it, it modifies
+certain bits of the cipher text 𝑐 and come up with a new ciphertext 𝑐′, by encrypting some message
+𝑚′ itself using the public key of the bank.
+So what it is doing is, it just stops the communication between the legitimate user and the bank.
+And instead it comes up with a new ciphertext, say 𝑐′ and 𝑐′ is an encryption of some known plain
+text 𝑚′, which is known already to the adversary. And maybe we can imagine that in this particular
+example, the adversary can even do nasty things. In fact, it can so happen that adversary does not
+know 𝑚′ and it just modifies certain bits of the cipher text 𝑐, and comes up with 𝑐′. And it might
+be the case that 𝑐′ is an encryption of 𝑚′, that is also a possibility.
+So whatever may be the case the adversary forwards the ciphertext 𝑐′ to the bank and wait for the
+response of the bank. Now if it sees that in the response to 𝑐′, on decrypting 𝑐′ the bank throws out
+the error message incorrect password, then basically adversary here is actually coming to know
+that 𝑚′ is not the right password, which was encrypted in 𝑐. Because if indeed 𝑚′ would have been
+the right password, which is encrypted in the ciphertext 𝑐, then on decrypting ciphertext 𝑐′, bank
+will not have thrown the error message incorrect password.
+But since the bank is throwing the message incorrect password, somehow the adversary here is
+getting to learn that the password which is shared between the legitimate user and the bank is not
+𝑚′, it is something different from 𝑚′. And now the adversary can try to repeat the same attack
+again. That means what it can do is it can just come up with another ciphertext, say 𝑐′′, which
+could be an encryption of some plain text, say 𝑚′′, and hope that indeed 𝑚′′ is the right password
+and forwards the cipher text 𝑐′′ to the bank and wait to see the bank’s response. And again if the
+error message comes, then the adversary learns here that the password is not 𝑚′′ and so on. So
+what is happening here, basically in this example the adversary is somehow getting a decryption
+oracle service from the bank without actually letting the bank know that it is adversary who is
+actually persuading the bank to decrypt ciphertexts of adversary’s choice.
+(Refer Slide Time: 08:42)
+Now let us consider another application here. And here in this application, say we have a receiver
+Bob, who has set up its public key and secret key and the public key is available in public domain.
+And say Alice has an email, say 𝑚, which it wants to communicate secretly to Bob. So what it
+does is, it runs the public key encryption algorithm using the public key of Bob and the resultant
+encrypted mail 𝑐 is communicated to Bob.
+Now suppose Charlie is interested to find out what is happening, what exactly are the contents of
+the email? So what Charlie can do it is, it can eavesdrop the encrypted email and what it can do it,
+it can modify certain bits of 𝑐 to produce a new encrypted mail say 𝑐′ and send it to Bob and
+pretend as if that is an encrypted mail which Charlie would like to send to Bob.
+Now Bob what is going to do is, when it receives the ciphertext 𝑐′, it will think as if Charlie wants
+to send an encrypted email to Bob. And on decryption, what Bob can do is, suppose on decrypting
+𝑐′ it recovers the email content 𝑚′. And it might be possible that Bob would like to reply back to
+Charlie. And while replying back, it might want to quote the message or the email which Bob has
+obtained after decrypting the encrypted email 𝑐′.
+That means the email reply which now Bob is sending might be concatenated with 𝑚′, depending
+upon the underlying application. Now when this response from Bob along with the decrypted email
+𝑚′ comes back to Charlie, what basically Charlies getting here is, it is getting a decryption oracle
+service. Namely it learns that the modified ciphertext 𝑐′ actually encrypts the email content 𝑚′.
+And in this case, actually if indeed my encryption process would have been secure CCA secure,
+then this this should not be possible. But since my encryption process is not CCA secure here,
+Bob here on receiving a modified ciphertext 𝑐′ its completely clueless that the modified email has
+been forwarded by an adversary here. And it is simply decrypting that modified ciphertext and
+responding back to the adversary, thinking that the email originated from that person.
+(Refer Slide Time: 11:15)
+Now let us see the final example here. And this you can imagine a bidding protocol here and the
+scenario is the following. We have an auctioneer who has its public key set up available in the
+public domain. And say we have 2 bidders who are bidding for a valuable object and say the bidder
+Bob goes first. It has a private bid 𝑚, which it encrypts using the public key of the auctioneer, with
+the auctioneer in this case is Alice.
+And now assume that Charlie is a malicious bidder who wants to win the bid, but it does not know
+the value 𝑚 because that is encrypted using the public key of the Alice. So what Charlie can do
+here is, it can eavesdrop upon the encrypted bid of Bob. And after doing that, it can modify the
+encrypted bid 𝑐 to another encrypted bid 𝑐′. And suppose my encryption process is such that that
+the modified encrypted bid 𝑐′ is an encryption of the bid 2 times the bid of bob, and forwards the
+modified encrypted bid 𝑐′ to Alice. And Charlie pretends as if 𝑐′ is the bid which Charlie would
+like to make here.
+So this property here, where it is possible for an adversary, namely malicious Charlie, to eavesdrop
+a ciphertext of an unknown message and from that ciphertext produce another related ciphertext
+𝑐′ which is an encryption of some related message, namely 2 times the message 𝑚, which was
+encrypted in the ciphertext 𝑐, is called as the malleability property of ciphertext. So recall when
+we were discussing symmetric encryption process, there also, we discussed the notion of
+malleability and malleability could be possible even in the context of public encryption process.
+So now in this example if indeed it is possible for Charlie to convert 𝑐 to 𝑐′, such that 𝑐′ is a public-
+key encryption of the message 2 times 𝑚, then what Alice might do is, when she decrypts 𝑐 and
+𝑐′, she will find that 𝑐′ is the winning bid. Because it corresponds to the value 2 times 𝑚. And she
+can now publicly announce that Charlie has won the bid by bidding for the bid value 2 times 𝑚.
+And in this case after learning the result, Charlie ends up getting a decryption oracle service from
+Alice and ends up winning the auction which should have been avoided if indeed my encryption
+process would have been CCA secure.
+(Refer Slide Time: 13:55)
+So now we have seen several real world scenarios where CCA attacks can be launched where the
+adversary can get the decryption oracle service. So hence now we have to study formally the
+notion of CCA security in the context of public key crypto system. So let us formally define that.
+So on a very high level, the goal of CCA security is to achieve indistinguishable encryptions, even
+in the presence of decryption oracle and the knowledge of public key being available with the
+adversary. And this is modeled by a challenge response game.
+The rules of the game are as follows. The challenger runs the key-generation algorithm, gives the
+public key to that adversary who is computationally bounded. So since the public key is given
+explicitly to the adversary, it can get encryption oracle service on its own by encrypting any plain
+text of its choice. Now what it can do in this experiment here is, it can ask for the decryption oracle
+service by submitting several cipher texts from the cipher text space. And in response, the
+challenger has to decrypt back all those ciphertexts, using the secret key, which is not known to
+the adversary.
+Now the challenge phase starts where the adversary submits a pair of plain texts, with the only
+restriction being that their lenghts should be same. And to prepare the challenge ciphertext, our
+challenger randomly picks one of those messages and encrypts it using the public key 𝑝𝑘. And
+now we give the adversary access to the post-challenge decryption oracle service, where again it
+can ask for decryption oracle service or decryptions for a many ciphertexts of its choice, with the
+only restriction being that, that post challenge decryption oracle service is restricted, as adversary
+is restricted to ask for the decryption of the ciphertext 𝑐⋆. Because if we do not put this restriction,
+then we cannot achieve any meaningful notion of secrecy. And if you look the 3 motivating
+examples that I given earlier, in all those 3 examples the goal of the Charlie or the bad guy was to
+get a decryption oracle service of a modified ciphertext, but not for the ciphertext which it is
+interested to crack. Now once the adversary gets a decryption oracle service for the post challenge
+decryption oracle queries, the adversary’s goal is to identify whether 𝑐⋆ is an encryption of 𝑚 or
+0
+𝑚 . So it submits it’s response or output. And the rule of the experiment is, we say that the
+1
+adversary has won the experiment, which equivalent to saying that the output of the experiment is
+1, if and only if 𝑏′ = 𝑏. That means adversary has correctly identified what is encrypted in
+challenge ciphertext. And our security definition is, we say that our encryption processes is single
+message CCA secure, if for every poly time adversary, the success probability of adversary
+winning the game is upper bounded by half plus negligible function in the security parameter. Or
+equivalently, the distinguishing advantage of the adversary is upper bounded by some negligible
+function. Namely it does not matter, whether 𝑐⋆ is an encryption of 𝑚 or 𝑚 , with almost same
+0 1
+probability the response of the adversary should be the same.
+The reason we are calling this experiment a single message CCA secure, because adversary has
+just submitted a pair of challenge plain texts and is seeing an encryption of one of them.
+(Refer Slide Time: 17:13)
+We can extend this definition in a straightforward version or the natural way, to incorporate multi
+message CCA security. The rules of the game will be almost same as for the single message CCA
+security, where challenger throws the public key to the adversary, adversary gets decryption oracle
+service and now in the challenge phase, it is allowed to submit a pair of vector of messages. But
+the only restriction being that component-wise the messages in the 0𝑡ℎ vector and the message in
+the 1𝑠𝑡 vector, should be of the same length. To prepare the challenge cipher text, the challenger
+picks one of these 2 vectors with equal probability for encryption, and then encrypts all the plain
+texts in the selected vector and the challenge ciphertext vector is given to the adversary. The
+adversary is again now allowed to have access to the post challenge decryption oracle service, with
+the only restriction that it cannot ask for the decryption of any ciphertext which is present in the
+challenge ciphertext vector.
+Now once our adversary is sufficiently trained, it has to identify whether the challenge ciphertext
+vector it has seen corresponds to an encryption of the 0𝑡ℎ vector or the first vector. And we say
+that adversary has won the experiment or the output of the experiment is 1, if and only if it has
+correctly identified whether it is vector 𝑀 or whether it is vector 𝑀 , which is encrypted in the
+0 1
+challenge ciphertext vector 𝐶⋆.
+And our security definition is, we say that our encryption processes is multi message CCA secure
+if for any poly time adversary participating in this experiment, the probability that it can win the
+experiment is upper bounded by half plus some negligible function in the security parameter. Or
+equivalently, the distinguishing advantage of the adversary is upper bounded by some negligible
+function in the security parameter.
+And as expected we can prove that single message CCA security and multimedia CCA security
+are equivalent, even in the context of public key encryption schemes. So I am not giving the full
+proof here you, can refer to the book by Katz-Lindell for the full proof.
+(Refer Slide Time: 19:25)
+So now let us define the notion of CCA security in the context of hybrid public key ciphers. So
+remember in the last lecture, we have discussed that how using a key encapsulation mechanism
+and a symmetric encryption scheme, we can come up with a combination of both of them to come
+up with a more efficient hybrid encryption process. Where the key generation algorithm of the
+hybrid encryption process will run the key generation algorithm of the KEM and output the public
+key and secret key, where secret key will be available with the receiver and public key will be
+available in the public domain. The encryption process of the hybrid scheme will be as follows, it
+runs first a key encapsulation algorithm and obtains a symmetric key 𝑘 and an encapsulation of
+the key, denoted by 𝑐. And then the key 𝑘 is used to encrypt the plain text, according to the
+symmetric key encryption algorithm to produce the cipher text 𝑐′.
+And the overall ciphertext is the encapsulation of the symmetric key and the encryption of the
+plain text. Analogously, the decryption happens at the receiving end; the receiver first de capsulate
+the encapsulation 𝑐 and obtains the symmetric key 𝑘. And once it obtains the symmetric key 𝑘, it
+decapsulates the ciphertext component 𝑐′, to recover back the plain text 𝑚, using the decryption
+algorithm of the symmetric encryption process.
+And also to recall, in the last lecture, we have proved that if my KEM is CPA secured and my
+symmetric encryption process is COA secure, then the overall scheme is CPA secure. But since
+now we are considering CCA security, we have to identify what should be the security properties
+of my underlying building blocks. It turns out that if I want to achieve CCA security, then
+definitively my underlying symmetric encryption process in the hybrid encryption scheme should
+be CCA secure. It does not suffice to just have COA security or CPA security for the underlying
+symmetric encryption process.
+To demonstrate my point, let us instantiate the underlying symmetric-key block here in this hybrid
+encryption process by counter mode of operation, which we know is CPA secure but not CCA
+secure. So imagine that a sender has encrypted a message consisting of 2 blocks of all 0s, using
+the hybrid encryption scheme as per the above hybrid encryption process. And the resultant
+ciphertext is (𝑐,𝑐′). And as per the details of the encryption process of this hybrid encryption
+scheme, the way (𝑐,𝑐′) would have been produced is as follows.
+First an encapsulation algorithm would have been executed to obtain a symmetric key and the
+encapsulation of that key. And then using the key 𝑘, by invoking the counter mode of operation,
+the message block all 0s, followed by all 0s, would have been encrypted. So the encryption of the
+message 𝑚 using the key 𝑘 as per the counter mode of operation will be as follows. A random
+counter will be selected, which will be available as part of the cipher text component 𝑐′. And actual
+encryption of the blocks of the message will be 𝑐′ and 𝑐′ as per the counter mode of operation.
+1 2
+Now what we are going to see here in the example is that imagine there is an adversary who has
+eavesdropped the ciphertext (𝑐,𝑐′) and imagine that the adversary is an active adversary. Then by
+observing (𝑐,𝑐′), it is very easy for the adversary to produce a modified cipher text (𝑐,𝑐′′), such
+that when this modified cipher text is forwarded to the receiver and decrypted as per this hybrid
+encryption process, it leads to the plain text all 1s, followed by all 0s. And the way adversary can
+do that is by exploiting the malleability of the counter mode of operation.
+Basically he has to produce 𝑐′′, where the counter value namely 𝑐′ is retained as it is and the 𝑐′
+0 2
+component of the ciphertext 𝑐′ is also retained as it is. The modification is only in the ciphertext
+component 𝑐′. 𝑐′ is now changed to 𝑐′′ as 𝑐′′ = 𝑐′⨁0ℓ⨁1ℓ. And if 𝑐′ is changed to 𝑐′′, then the
+1 1 1 1 1 1 1
+effect of all 0s and all 0s cancels out.
+And basically 𝑐′′ now corresponds to a counter mode of encryption for the message block all 1’s.
+1
+And now this since this overall process is malleable, we can easily show that this is not going to
+be CCA secure. So that means if at all we want the overall hybrid encryption process to be CCA
+secure, definitely my underlying symmetric encryption scheme which I am using should be CCA
+secure.
+(Refer Slide Time: 24:20)
+But it turns out that just by instantiating the underlying symmetric encryption by a CCA secure
+symmetric encryption, does not suffice to give us an overall CCA secure hybrid encryption
+process. And the reason for this is, if you play the CCA GAME against this hybrid encryption
+process then remember that in the CCA game, adversary is given access to the decryption oracles
+service. Namely the adversary can now make decryption oracle service for any kind of modified
+cipher text, where the first part of the ciphertext can be any 𝑐⋆, namely any encapsulation, followed
+by anything. And to respond to those modified decryption oracle queries, the challenger has to
+basically decrypt such modified cipher texts using the secret key. Now if you see the decryption
+algorithm of this hybrid encryption scheme, any decryption oracle query of the form 𝑐⋆ followed
+by anything, when it gets decrypted by the challenger in the CCA game, basically it provides
+implicitly the adversary oracle access to the decapsulation oracle service, under the unknown
+secret key. Because on decrypting the modified ciphertext, adversary will come to learn what
+exactly is the decapsulation of 𝑐⋆, under the unknown secret key 𝑠𝑘.
+That means we now need a CCA secure instantiation of the key encapsulation mechanism as well,
+to hope that the overall hybrid encryption process results in a CCA secure public encryption
+process.
+(Refer Slide Time: 26:01)
+So let us first define the notion of CCA security for key encapsulation mechanism. And on a very
+high level, the goal of a CCA secure key encapsulation mechanism should be to ensure the
+following. So imagine we have a receiver who runs the key generation algorithm of a CCA secure
+encapsulation mechanism and set up the public key. And say our sender is there which runs the
+key encapsulation algorithm of that scheme, obtains a secret key 𝑘, and an encapsulation of the
+key 𝑐. And the encapsulation is sent to the receiver. And say there is a malicious adversary, who
+has eavesdropped the encapsulation 𝑐.
+And now imagine that my adversary gets the decapsulation oracle service for any encapsulation
+𝑐′, different from 𝑐. Now by getting polynomial number of decapsulation oracle service, we require
+that from the viewpoint my adversary, the encapsulation 𝑐, which it has seen earlier, should be still
+independent of the key 𝑘, which is encapsulated in 𝑐. So the advantage here that my adversary is
+now getting is an explicit decapsulation oracle service, which we have to now model in our
+experiment.
+So to model above requirement, the experiment is as follows. Our challenger runs the key
+generation algorithm and using the public key it runs the encapsulation algorithm to obtain a pair
+(𝑐,𝑘). And now it prepares the challenge for the adversary as follows. It tosses a fair coin, if the
+coin tosse is 0, then it picks a random element 𝑘̂ from the key space. Whereas if the coin toss is 1,
+then the element 𝑘̂ is the key 𝑘, which is actually encapsulated in the encapsulation 𝑐. And the
+challenge for the adversary is as follows. The public key is given, the encapsulation 𝑐 is given and
+𝑘̂ is given. And the goal of the adversary is to identify whether 𝑘̂ is a random element from the
+key space, namely whether 𝑏 = 0. Or whether 𝑘̂ is the same key which is encapsulated in 𝑐,
+namely 𝑏 = 1. But now we model that decapsulation oracle service by allowing the adversary to
+ask for decapsulation of any encapsulation of its choice, with the only restriction being that this
+decapsulation oracle service should not be for the encapsulation 𝑐. They should be different from
+𝑐. And our adversary is allowed to adaptively submit its query and in response to the decapsulation
+oracle queries, the challenger respond by decapsulating all those queries under the unknown secret
+key 𝑠𝑘, which is not known to the adversary. And after making polynomial number of queries, the
+adversary has now has to identify and solve its challenge.
+Namely it has to identify whether he has seen a challenge as per method 𝑏 = 0 0 or as per the
+method 𝑏 = 1. And the definition of the experiment is, we say that adversary has won the
+experiment, which we denote by saying that output of the experiment is 1, if and only if adversary
+has ensured 𝑏′ = 𝑏. And we say that our key encapsulation mechanism is CCA secure, if for every
+poly time adversary, there exists some negligible function, such that the probability of that
+adversary winning the experiment is upper bounded by half plus negligible function. Or
+equivalently the distinguishing advantage of that adversary is upper bounded by some negligible
+function in the security parameter.
+(Refer Slide Time: 29:42)
+So now we are going to see that, if we are given a CCA-secure KEM and a CCA secure symmetric
+key cipher, then if we combine them, we get a CCA secure asymmetric key cipher. So imagine we
+are given a CCA secure KEM and the CCA secure symmetric key encryption process. Then we
+can combine it in the same way as we have done to obtain a CPA secure asymmetric key cipher in
+the last lecture.
+So my key generation algorithm of the hybrid encryption process will be simply the key generation
+algorithm of the key encapsulation mechanism. To encrypt a plain text using the public key 𝑝𝑘,
+what sender is going to do is, it will run the encapsulation algorithm and will obtain a key 𝑘 and
+its encapsulation 𝑐. And using the key 𝑘, it will invoke the encryption algorithm of the underlying
+symmetric encryption process to encrypt the plain text 𝑚 and obtain its encryption 𝑐′. And the
+overall cipher text will be (𝑐,𝑐′).
+On the other hand, the receiver who possesses the secret key 𝑠𝑘, on the receiving the ciphertext
+(𝑐,𝑐′), will first decapsulate the 𝑐 part of the ciphertext to retrieve the encapsulated key 𝑘. And
+then that key 𝑘 is used to decrypt the 𝑐′ component of the cipher text, as per the decryption
+algorithm of the symmetric encryption process, to get back the actual plain text 𝑚.
+And we can prove that if my key encapsulation mechanism is CCA secure as per the definition
+that we have just given. And if my underlying symmetric encryption processes is CCA secure,
+then this generic way of combining these 2 primitives is going to give us a public key encryption
+process which is CCA secure. And the proof again will be something similar to the hybrid
+argument style proof, which we had given in the last lecture, to prove the CPA security of the
+generic construction of the hybrid scheme that we had discussed in that lecture. So I am leaving
+the full formal details of the proof to you as an exercise.
+So that brings me to the end of this lecture. Just to summarize, in this lecture we introduced the
+notion of CCA security in the context of public encryption scheme. We have seen the malleability,
+what exactly malleability of public encryptions schemes means and we have seen the definition of
+CCA security for key encapsulation mechanism and discussed that if we are given a CCA secure
+key encapsulation mechanism and a CCA secure symmetric decipher, then we can combine them
+generically to obtain a hybrid encryption process which is a public key hybrid encryption process
+and CCA secure. Thank you.

@@ -1,0 +1,356 @@
+Foundations of Cryptography
+Dr. Ashish Choudhury
+Department of Computer Science
+Indian Institute of Science – Bengaluru
+Lecture - 56
+Secret Sharing
+(Refer Slide Time: 00:29)
+Hello everyone. Welcome to this lecture. So in this lecture we will discuss about interactive
+protocols. Namely our focus till now was on solving the problem of secure communication where
+we had two entities a sender and a receiver and we extensively discussed how to design algorithms
+to solve the problem of secure communication. But now what we are going to discuss is a scenario,
+a well-known problem, where we have multiple entities.
+And our goal is to design cryptographic protocol which requires interaction among the entities.
+So, specifically the roadmap for this lecture is as follows. We will introduce the problem of secret
+sharing. We will see additive secret sharing, replicated secret sharing and then we will see the
+classic construction of secret sharing scheme due to Adi Shamir.
+(Refer Slide Time: 01:17)
+So let us see the motivation of secret sharing. So imagine we have a banking application, say where
+the locker in the bank is accessible only by the managers in the following way. The password for
+the locker is shared among the three managers and it shared in such a way that if only two of the
+managers go together and enter their respective passwords, the locker can be accessed.
+But if only a single manager tries to enter the password and access the locker, the access is not
+possible. So, for instance if the second manager goes and tries to open the locker, it should not
+able to do that. In the same way, if the third manager goes alone, it should fail. But if we take any
+set of two or more number of managers and they go and enter their respective passwords, they
+should be able to access the locker. So that is what we require here.
+(Refer Slide Time: 02:14)
+In the same way, consider another real-world scenario. This is a real-world scenario, which really
+happened during 90s. So this is regarding how Russia’s Nuclear Weapons was accessible by the
+top leaders of the countries. So it is believed that the password to launch the Russia’s nuclear
+weapon, it was shared between top three entities of the country namely the president, prime
+minister and defense minister in such a way that the weapon could be accessed or launched only
+if at least 2 of the 3 entities come together and enter their passwords, whereas if only a single entity
+tries to launch or access the weapon, the access will be denied.
+(Refer Slide Time: 02:55)
+So both these applications can be abstracted by the following problem, which we call as (𝑛,𝑡)
+Secret Sharing. And this problem was independently formulated by Shamir in 1979 and Blakley
+in 1979. So what we are given here is, we are given the following setting. We have a set of 𝑛
+parties 𝑃 ,⋯𝑃 and they are connected by pair-wise private and authentic channel. What it means
+1 𝑛
+is, if any information 𝑃 wants to send it to 𝑃, we assume that it has a dedicated channel with
+𝑖 𝑗
+which it is connected to 𝑃. And anything 𝑃 sends over that channel to 𝑃, it will be received
+𝑗 𝑖 𝑗
+correctly and securely by 𝑃. If you are wondering how exactly that such channels are available
+𝑗
+in real-world, well, we can use any of the well-known secure communication protocol that we have
+extensively discussed till now, to ensure that such channels are available between every pair of
+parties.
+Now apart from these 𝑛 parties, we have a designated party among those 𝑛 parties and everyone
+will know the identity of that party and it is called as dealer. And dealer has some private input, a
+secret 𝑠 from a bigger space 𝒮, which is a set of all possible secrets. Now the goal of this dealer
+is to distribute its secret among the 𝑛 parties by coming up or computing a share 𝑠 for each of
+𝑖
+these parties and distributing the shares.
+So first shareholder gets a share 𝑠 , second party should get the second share and the party 𝑃
+1 𝑛
+should get the share 𝑠 . And these shares are distributed over the pair-wise channel with which the
+𝑛
+dealer is connected to the individual shareholders. Now we require the following properties from
+these distributions of shares. We require that it should be impossible for any set of 𝑡 or less number
+of shareholders to exchange their shares and reconstruct back the secret 𝑠.
+And depending upon whether the set of 𝑡 shareholders who are trying to reconstruct back the
+secret, whether they are computationally bounded or they are computationally unbounded, we
+achieve either perfect secrecy or computational secrecy. So that is the first requirement from this
+distribution of shares. On the other hand, if any set of 𝑡 +1 or more shareholders pull together
+their shares then it should possible to reconstruct back the secret 𝑠.
+So the parameter 𝑡 here is acting as a threshold for you. That means we require a sharing
+mechanism such that if any set of 𝑡 or less number of shareholders come together, they should fail
+to access or they should fail to reconstruct the secret. The shares should be completely independent
+from the underlying secret. On the other hand, if any set of 𝑡 +1 or more number of shareholders
+come together, the secret should be reconstructed, it should be possible to reconstruct back the
+secret.
+(Refer Slide Time: 05:39)
+So let us see a very simple construction of (𝑛,𝑛−1) additive secret sharing scheme. So basically
+here my threshold 𝑡 = 𝑛. That means I require a sharing mechanism where all the 𝑛 shareholders
+should come together to reconstruct back the secret. But if any single shareholder is missing then
+it should not be possible to reconstruct back the secret. And why it is called additive secret sharing,
+it would be clear to you very soon.
+So here my secret space 𝒮 = {0,1}ℓ. The sharing algorithm is as follows. So imagine dealer has a
+secret 𝑠 ∈ 𝒮. To share it, it picks 𝑛−1 shares randomly from the set 𝒮. That means the first share
+𝑠 is a random ℓ-bit string, the second share is a random ℓ-bit string and in the same way the share
+1
+𝑠 is also a random ℓ-bit string. Now once the first 𝑛−1 shares are fixed by the dealer, the last
+𝑛−1
+share 𝑠 is set as 𝑠 = 𝑠⨁𝑠 ⨁⋯⨁𝑠 . And once the 𝑛 shares are computed, the dealers sends
+𝑛 𝑛 1 𝑛−1
+the respective shares to the respective shareholders. Namely the share 𝑠 is given to the party 𝑃
+𝑖 𝑖
+over the dedicated secure and authentic channel between the dealer and the party 𝑃.
+𝑖
+So the correctness property here is trivial for this secret sharing, namely if all the 𝑛 shareholders
+come together and exchange their shares with each other then indeed they can perform the xor of
+all the 𝑛 shares and they will uniquely get back the underlying secret 𝑠 which was shared by the
+dealer.
+W next formally prove the privacy property here. So for privacy our goal is to show that if among
+these 𝑛 shareholders, any 𝑛−1 shareholders come together and pull their shares, they should not
+learn anything about underlying secret 𝑠. So we divide the proof into two cases.
+Consider the case when the set of 𝑛−1 shareholders who are corrupted and who are trying to
+reconstruct the secret are the first 𝑛−1 shareholders. It turns out that if the first 𝑛−1 shareholders
+are corrupt, then from their shares they learn absolutely nothing about underlying secret 𝑠. Because
+if you see the sharing algorithm, the first 𝑛−1 shares they are picked independently of the actual
+secret of the dealer. So that means if the adversary controls the first 𝑛−1 shareholders and access
+their shares, the adversary learns absolutely nothing about the dealer secret. That is the case one.
+On the other hand, consider the case when the set of 𝑛−1 shareholders definitely include the nth
+shareholder, where the the share 𝑠 is a function of a secret 𝑠 and a remaining 𝑛−1 shares. So the
+𝑛
+second case is when coalition of 𝑛−1 shareholders excludes some party 𝑃, where 𝑃 is definitely
+𝑗 𝑗
+different from the party 𝑃 .
+𝑛
+So for simplicity you can imagine that my 𝑃 = 𝑃 , that means the adversary is corrupting the last
+𝑗 1
+𝑛−1 shareholders here. It turns out that the missing share which the set of 𝑛−1 shareholders are
+missing, which in this example is the share 𝑠 , that is independent of the secret 𝑠. Because that was
+1
+picked randomly by the dealer and that ensures that even though the adversary learns 𝑠 , it is the
+𝑛
+share 𝑠 is also independent of the secret 𝑠. Because for instance, if we are considering the case
+𝑛
+where 𝑃 is missing in the coalition, then from the view part of the attacker, attacker knows that
+1
+the value 𝑠 = 𝑠⨁𝑠 ⨁⋯⨁𝑠 , where 𝑠 and 𝑠 are not known to the adversary. And where 𝑠 is
+𝑛 1 𝑛−1 1 1
+independently and randomly picked by the dealer. So you can imagine that this 𝑠 is nothing but
+𝑛
+a onetime pad encryption of the message 𝑠 with a key, where the key is nothing but the xor of the
+shares 𝑠 ,⋯,𝑠 which are known to the adversary and the random value 𝑠 , which is not known
+2 𝑛−1 1
+to the attacker.
+That means even though adversary is seeing 𝑠 , it cannot figure out whether 𝑠 is actually a share
+𝑛 𝑛
+corresponding to the secret 𝑠 or corresponding to a secret 𝑠′. Because it does not know the value
+of the missing share 𝑠 , which was randomly picked and independently picked of the actual secret
+1
+of the dealer. That ensures that even if the adversary controls the last shareholder it will learn
+absolutely nothing about the underlying secret 𝑠. And that is why the secret sharing satisfies the
+requirements of an (𝑛,𝑛−1) secret sharing scheme.
+(Refer Slide Time: 11:01)
+So it turns out that the additive secret sharing that we have discussed, it works only if my threshold
+is 𝑛−1. But in general I might be interested to design a secret sharing where my threshold may
+not be 𝑛−1, my threshold could be strictly less than 𝑛−1. So now let us see a solution, a naive
+solution of coming up with a secret sharing scheme for any threshold 𝑡 < 𝑛−1.
+So the idea here is we take every proper subset of the set of the 𝑛 parties, say 𝑇, where the size of
+𝑇 is 𝑡+1 and run a dedicated independent instance of additive secret sharing among the parties
+in 𝑇 as the shareholders, with the threshold being 𝑡 +1. And the idea here is that if we do this for
+every subset of size 𝑡 +1, then when it comes to the actual coalition of 𝑡 shareholders who might
+try to learn about the secret, that coalition of 𝑡 shareholders will miss at least one share to
+reconstruct back the actual shared secret.
+So what I am trying to say is best demonstrated by this example. So imagine my 𝑛 = 4 and I want
+to design a scheme where my threshold 𝑡 = 2. That means any subset of three shareholders should
+be able to reconstruct back the secret, but any set of two shareholders, if they try to pull their shares
+they should fail to reconstruct back the secret.
+So the idea here is that the dealer divides this set of four parties into different subsets 𝑇 ,𝑇 ,𝑇 𝑇
+1 2 3, 4
+of size three parties. Now in the first subset 𝑇 = {𝑃 𝑃 ,𝑃 }, dealer runs an instance of additive
+1 1, 2 3
+secret sharing scheme with the threshold being t = 2. Namely dealer picks random shares
+𝑠 ,𝑠 𝑠 , such that 𝑠 = 𝑠 ⨁𝑠 ⨁𝑠 , and then the shares are given to the respective
+11 12, 13 11 12 13
+shareholder 𝑃 ,𝑃 ,𝑃 . Similarly, the dealer runs an independent instance of (3, 3) additive sharing
+1 2 3
+for the subset 𝑇 ,𝑇 and 𝑇 .
+2 3 4
+Now the overall share for 𝑃 will be all the shares which it receives in various instances of the (3,
+1
+3) additive sharing, depending upon the various subsets in which it is present. Namely its share
+will be 𝑠 ,𝑠 and 𝑠 . Now it is easy to see that irrespective of which two parties get corrupt,
+11 21 31
+because my threshold 𝑡 = 2 in all the instances of additive sharing, those two shareholders learn
+absolutely no information about the secret s. So for instance if 𝑃 and 𝑃 gets corrupt, if they are
+1 2
+under the control of the adversary then based on their shares that they learn, due to their presence
+in the subset 𝑇 , the parties 𝑃 ,𝑃 fail to learn the secret 𝑠, because they will be missing the share
+1 1 2
+𝑠 . In the same way with respect to the subset 𝑇 , these two parties will be missing the share 𝑠
+13 2 23
+and that is why the secret 𝑠 will not be known to them and so on. So it does not matter which
+subset of 𝑡 parties get corrupt, based on their shares they fail to learn the actual secret . So now
+you might be wondering that we now have a secret sharing scheme for any threshold 𝑡 with respect
+to the value of 𝑛. But it turns out that this scheme is inefficient because the number of subsets of
+size 𝑡+1 is ( 𝑛 ), which becomes an exponential quantity if 𝑡 is approximately 𝑛/2. That means
+𝑡+1
+dealers basically has to deal with exponential number of values here and same is the case for every
+shareholder. So this is an inefficient solution.
+(Refer Slide Time: 15:53)
+And let us know discuss a very clever solution for (𝑛,𝑡) Secret-Sharing due to Adi Shamir. And
+this is one of the simplest cryptographic constructions that you can think of. This is my personal
+favorite. And this is based on simple arithmetic which you might have learned during your high
+school. So the idea here is, if you want to share a secret 𝑠, then to share it you pick a random
+polynomial 𝑓(𝑥) of degree 𝑡, such that the constant term of the polynomial is the secret which you
+want to share. And let the shares be the distinct points or values lying on that polynomial.
+To demonstrate my point, imagine my threshold 𝑡 = 1 and I have a secret 𝑠 and I am the dealer.
+What I can do is, to share the secret 𝑠, since my threshold 𝑡 = 1, I pick a random straight line, it
+could be any straight line in the plane with the only restriction been that its constant term should
+be the secret 𝑠 which I want to share. And what I now do is, I compute the value of the straight
+line at some fixed publicly known distinct values, say at 𝑥 = 𝛼 , at 𝑥 = 𝛼 and at 𝑥 = 𝛼 . And
+1 2 3
+these are the shares for the first party, second party and third party respectively. It will be publicly
+known to everyone that the first party is obtaining the value of straight line the dealer has picked
+at 𝑥 = 𝛼 and so on.
+1
+So these 𝛼 values, they are publicly known and everyone will know that 𝛼 is associated with the
+𝑖 𝑖
+party 𝑃. Now let us try to prove that why intuitively it satisfies the requirements of (𝑛,𝑡) secret
+𝑖
+sharing. So it is easy to see that if 𝑡 +1 shareholders come together then they can uniquely
+reconstruct back the 𝑡 degree polynomial which dealer has picked. Because 𝑡+1 distinct values
+on an unknown 𝑡 degree polynomial suffice to uniquely reconstruct back that polynomial. So for
+example if 𝑡 = 1 and say the first two shareholders come up with their shares 𝑠 and 𝑠 , then they
+1 2
+can uniquely find the straight line passing through the points (𝛼 ,𝑠 ) and (𝛼 ,𝑠 ) by fitting a
+1 1 2 2
+straight line equation. Once they obtain the straight line, they can take the constant term of the
+straight line to be the recovered secret.
+On the other hand, the second fact that we can use for polynomials of degree 𝑡 is that, if you take
+any 𝑡 shareholders who are the bad guys and they are trying to reconstruct back the dealer’s secret,
+they will fail to do that. Because 𝑡 distinct values does not suffice to uniquely recover back the
+unknown 𝑡 degree polynomial 𝑓(𝑥) which was picked by the dealer. More specifically, in this
+example since 𝑡 = 1, say the first shareholder is corrupt. Then from its viewpoint there could be
+infinite number of straight lines possible in the plane passing through the point (𝛼 ,𝑠 ) and hence
+1 1
+infinite number of possible secrets. That means just based on 𝑡 shares, adversary will completely
+fail to uniquely reconstruct back the dealer’s original polynomial and hence the dealer’s original
+secret 𝑠. That is the intuitive idea. It turns out that we have to perform all the above computations
+over some finite field to achieve security and to avoid working over an infinite domain.
+(Refer Slide Time: 20:01)
+So let us try to first understand some basic facts about polynomials over a finite field. So imagine
+I am given a finite field (𝔽,+, ∙). A 𝑡 degree polynomial 𝑓(𝑋) over 𝔽 is of the form 𝑓(𝑋) = 𝑎 +
+0
+𝑎 ∙𝑋+ ⋯+𝑎 ∙𝑋𝑡, where 𝑎 , …, 𝑎 ∈ 𝔽. A value 𝑥 ∈ 𝔽 is called a root of 𝑓(𝑋), if 𝑓(𝑥) =0
+1 𝑡 0 𝑡
+I stress here that all the operations here are the + and ∙ operations over the field. Now another well-
+known fact from abstract algebra which we can use here is the following. If you are given a 𝑡
+degree polynomial over a field, then it can have at most t roots. For example, if 𝑡 = 1, then a
+straight over a field meets the y-axis at atmost one point. And this is true for any t degree
+polynomial over a field. And based on this result, we can state that two distinct 𝑡-degree
+polynomials 𝑓(𝑋), 𝑔(𝑋) over 𝔽 can have at most 𝑡 common values. So for instance if you have 2
+distinct straight lines they can intersect at atmost one point. They cannot intersect at 2 points
+because if they intersect at two common points then the 2 straight lines are basically the same
+straight line and in general, this generalizes for any value of 𝑡.
+Again I am not proving this theorem. These are some well-known results from abstract algebra.
+And the final result which I am going to use for giving the description of Shamir’s sharing is the
+Lagrange interpolation formula. So what this theorem basically says is if you are given t + 1 pairs
+of values (𝑥 , 𝑦 ), …, (𝑥 , 𝑦 ) from the field, where 𝑥 , …, 𝑥 are distinct. Then there
+1 1 𝑡+1 𝑡+1 1 𝑡+1
+exists a unique 𝑡-degree polynomial 𝑓(𝑋) over 𝔽, such that 𝑓(𝑥 ) = 𝑦 , for 1 ≤ 𝑖 ≤ 𝑡+1
+𝑖 𝑖
+To see how exactly we can compute this polynomial 𝑓(𝑋), let me define a sequence of 𝑡 +1
+polynomials, where the 𝑖𝑡ℎ polynomial 𝛿 (𝑋) ≝ (𝑋−𝑥1)(𝑋−𝑥2)⋯(𝑋−𝑥𝑖−1)(𝑋−𝑥𝑖+1)⋯(𝑋−𝑥𝑡+1) , which
+𝑖
+(𝑥𝑖−𝑥1)(𝑥𝑖−𝑥2)⋯(𝑥𝑖−𝑥𝑖−1)(𝑥𝑖−𝑥𝑖+1)⋯(𝑥𝑖−𝑥𝑡+1)
+has degree 𝑡. And the way I have defined this polynomial 𝛿 (𝑋), it follows that 𝛿 (𝑥 ) = 1, while
+𝑖 𝑖 𝑖
+𝛿 (𝑥 ) = 𝛿 (𝑥 ) = ⋯𝛿 (𝑥 ) = 𝛿 (𝑥 ) = ⋯𝛿 (𝑥 ) = 0. That means these 𝛿 (𝑋)
+𝑖 1 𝑖 2 𝑖 𝑖−1 𝑖 𝑖+1 𝑖 𝑡+1 𝑖
+polynomials are such that they survive at 𝑋 =𝑥 , whereas they vanish at all other 𝑥 values. Now
+𝑖 𝑖
+my unknown polynomial passing through the t + 1 given pairs of (xi, yi) values. And I can
+represent that unknown polynomial 𝑓(𝑋) = 𝛿 (𝑋)∙𝑦 +⋯+𝛿 (𝑋)∙𝑦 .
+1 1 𝑡+1 𝑡+1
+(Refer Slide Time: 24:43)
+And it is easy to see that indeed 𝑓(𝑥 ) = 𝑦 , because for 𝑋 = 𝑥 , my 𝛿 (𝑋) polynomial will
+1 1 1 1
+survive and give the value 1 and 1 multiplied by 𝑦 will be 𝑦 , whereas all the other 𝛿 (𝑋)
+1 1 𝑖
+polynomials will vanish off. In the same way for 𝑋 = 𝑥 , all my delta polynomials will vanish
+2
+except the 𝛿 (𝑋) polynomial, which will give the value 1 and 1 multiplied by 𝑦 will give me 𝑦 ,
+2 2 2
+which satisfies my condition.
+So that is the unique 𝑡 degree polynomial 𝑓(𝑋), which you can find out passing through the given
+points (𝑥 , 𝑦 ), …, (𝑥 , 𝑦 ), where 𝑥 , …, 𝑥 are distinct. Now you might be wondering
+1 1 𝑡+1 𝑡+1 1 𝑡+1
+that why 𝑥 , …, 𝑥 are distinct have to be distinct? They have to be distinct to ensure that each
+1 𝑡+1
+of the 𝛿 (𝑋) polynomials have a denominator which is non-zero. And if denominator is non-zero
+𝑖
+then basically this numerator divided by denominator should be interpreted as if this numerator is
+multiplied by the multiplicative inverse of my denominator, because I am doing the division here.
+And this division should be interpreted as multiplying the numerator with the multiplicative
+inverse of the denominator. And the multiplicative inverse of the denominator will exist only if
+my denominator is non-zero.
+(Refer Slide Time: 26:08)
+So now let us go to the description of Shamir’s Secret Sharing. As part of public setup, we will be
+given some finite field where the size of the field will be at least 𝑛, the number of shareholders.
+And associated with the shareholders will be 𝑛 publicly known non-zero distinct values, namely
+𝑥 , …, 𝑥 , which are the values from the finite field. The sharing algorithm of Shamir secret
+1 𝑛
+sharing is as follows. If the dealer has a secret value 𝑠, which he wants to share then it picks a
+random polynomial 𝑓(𝑋) over the field by choosing 𝑡 random elements as the coefficients from
+the field, such that the constant term of the polynomial 𝑓(𝑋) is the secret 𝑠 which dealer wants to
+share. And now the 𝑖𝑡ℎ shareholder, namely the party 𝑃, gets the share 𝑠 , where 𝑠 is nothing but
+𝑖 𝑖 𝑖
+the value of this polynomial picked by the dealer at 𝑋 = 𝑥 .
+𝑖
+The correctness of this secret sharing is trivial. That means, imagine out of these 𝑛 shareholders,
+any subset of 𝑡 +1 shareholders come together by exchanging their shares, then they can uniquely
+interpolate back the 𝑡 degree polynomial 𝑓(𝑋) using the Lagrange’s interpolation formula that we
+have discussed earlier.
+And to prove the privacy we are going to prove that if we take any set of 𝑡 shareholders among
+these 𝑛 shareholders, then their shares are independent of the underlying share secret 𝑠, because
+intuitively this comes from the fact that the coefficients of polynomial which are picked by dealer
+for sharing the secret, are chosen uniformly at random from the underlying field.
+(Refer Slide Time: 27:55)
+So let us make it more rigorous. So let me define a set ℱ𝑠, 𝑡 to denote the set of all 𝑡-degree
+polynomials selected from the finite field whose constant term is the secret 𝑠. So it turns out that
+the number of such polynomial of degree 𝑡 whose constant term is the secret 𝑠 is nothing, but |𝔽|𝑡.
+This is because in every such polynomial, apart from the constant term which is 𝑠, there are 𝑡 other
+coefficients 𝑎 ,⋯, 𝑎 picked from the field and for each of these coefficients, there are |𝔽|
+1 𝑡
+candidates. Hence |ℱ𝑠, 𝑡| = |𝔽|𝑡.
+For simplicity and without loss of geniality, assume that first 𝑡 shareholders are corrupt, that means
+they have seen the shares 𝑠 , …,𝑠 . And they know that these shares are nothing but the value of
+1 𝑡
+some unknown 𝑡 degree polynomial 𝑓(𝑋), evaluated at 𝑋 = 𝑥 , …, 𝑥 . We will show that the
+1 𝑡
+probability distribution of these 𝑡 shares is independent of the secret picked by the dealer. For this,
+we first note that given any arbitrary shares 𝑠 , …,𝑠 , there exists a unique polynomial 𝑓(𝑋) ∈
+1 𝑡
+ℱ𝑠, 𝑡, with 𝑠 = 𝑓(𝑥 ), for 𝑖 = 1, ⋯,𝑡. This follows from the fact that the 𝑡 +1 distinct points (0,
+𝑖 𝑖
+𝑠), (𝑥 , 𝑠 ), …, (𝑥 , 𝑠 ) can lie only on a single 𝑡 -degree polynomial.
+1 1 𝑡 𝑡
+Now based on all these things, I claim that the shares 𝑠 , …,𝑠 are independent of the actual secret
+1 𝑡
+shared by the dealer. And to prove this claim, let us consider a pair of arbitrary secrets (𝑠,𝑠′) from
+𝔽, such that 𝑠 ≠ 𝑠′. We will show that from the view point of the adversary, 𝑠 , …,𝑠 could be the
+1 𝑡
+shares of 𝑠 as well as 𝑠′ with equal probability. Let 𝑓𝑠(𝑋) be unique polynomial from the set ℱ𝑠, 𝑡
+which would have produced the shares 𝑠 , …,𝑠 for the secret 𝑠. And similarly, let
+𝑓𝑠′
+(𝑋) be the
+1 𝑡
+unique polynomials from the set ℱ𝑠′, 𝑡, which would have produced the shares 𝑠 , …,𝑠 for the
+1 𝑡
+secret 𝑠′. Now the probability that given adversary has seen the shares 𝑠 , …,𝑠 , dealer’s secret is
+1 𝑡
+𝑠 is the same as dealer has used the polynomial 𝑓𝑠(𝑋) for sharing. And this event occurs with
+probability 1/|𝔽|𝑡, as dealer’s polynomial is randomly picked over 𝔽, where all the coefficients
+except the constant term are randomly selected from 𝔽. Using exactly the same argument, we
+conclude that the probability that given adversary has seen the shares 𝑠 , …,𝑠 , dealer’s secret is
+1 𝑡
+𝑠′ is the same as dealer has used the polynomial
+𝑓𝑠′
+(𝑋) for sharing. And this event occurs with
+probability 1/|𝔽|𝑡. That proves that the probability distribution of 𝑠 , …,𝑠 is independent of the
+1 𝑡
+underlying secret and hence on seeing these shares, adversary will be clueless whether dealer has
+shared the secret 𝑠 or secret 𝑠′.
+So that brings me to the end of this lecture. Just to summarize. In this lecture we introduced the
+problem of (𝑛,𝑡) secret sharing and we saw three constructions. We saw the construction of
+additive secret sharing where the threshold is 𝑛−1. And then using this (𝑛,𝑛−1) secret sharing
+exponential number of times, we saw a solution for any (𝑛,𝑡) secret sharing which we call as
+replicated secret sharing. And finally we saw a clever construction of (𝑛,𝑡) secret sharing which
+is a poly time solution for any value of 𝑛 and 𝑡 due to Shamir.

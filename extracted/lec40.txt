@@ -1,0 +1,278 @@
+Foundations of Cryptography
+Dr. Ashish Choudhury
+Department of Computer Science
+Indian Institute of Science – Bangalore
+Lecture - 40
+Candidate Cyclic Groups for Cryptographic Purposes Part I
+(Refer Slide Time: 00:27)
+Hello everyone. Welcome to this lecture. So the plan for this lecture is as follows. We will
+introduce some candidate cyclic groups where we believe the DDH problem, CDH problem
+and the discrete-log problems are indeed difficult to solve. Namely, we will introduce the prime
+order cyclic groups.
+(Refer Slide Time: 00:46)
+So let us begin our discussion with the importance of good cyclic groups. So remember that in
+the last lecture we have seen the definition of the DLog assumption, CDH assumption and
+DDH assumption. So if we are designing any cryptographic primitive whose security is based
+on the hardness of these problems, then we need to appropriately choose the underlying cyclic
+groups.
+Because if the underlying cyclic groups that we use to instantiate the cryptographic primitive,
+if in those groups these problems are easier to solve, then the resultant cryptographic primitive
+will no longer be secure. So now the interesting question is for which cyclic groups or for which
+candidate cyclic groups indeed these problems, namely the DLog problem, the CDH problem
+and the DDH problem are difficult to solve.
+So remember in the last lecture the concrete steps of the Diffie–Hellman Key Exchange
+Protocol were given assuming that we are operating on a group where the DLog, CDH and
+DDH problem are indeed difficult. But now our question is how exactly we find those groups.
+So there are 2 popular choices of cyclic groups or candidate cyclic groups, where we believe
+that these problems are indeed difficult to solve.
+The first choice is the groups of prime order, namely groups where the number of elements is
+some prime number. However, it turns out that not all the prime-order cyclic groups are
+appropriate for cryptographic applications. In fact, we will see some candidate prime-order
+cyclic groups where DLog problem, CDH problem, DDH problem are indeed very easy to
+solve.
+But it turns out that we have other types of prime-order cyclic groups, where we strongly
+believe that DLog, CDH, DDH problem are indeed difficult to solve. The second choice of
+picking the candidate cyclic groups, is the group based on points on elliptic curves. So in this
+lecture we will consider the groups of prime-order based on certain properties. In the next
+lecture we will see the cyclic groups based on the points on elliptic curves and then we will
+compare these 2 types of groups, which one is better to instantiate the cryptographic primitives,
+whose security is based on the hardness of DLog, CDH and DDH problems.
+(Refer Slide Time: 03:07)
+So before we proceed further, let us see the inappropriate cyclic groups for cryptographic
+applications, namely which cyclic groups we should avoid for instantiating cryptographic
+primitives, whose security is based on DLog, CDH and DDH assumption. So we start with the
+multiplicative group, namely the set ℤ⋆, where ℤ⋆ consists of the elements 1 to 𝑝−1 and my
+𝑝 𝑝
+underlying operation is multiplication modulo 𝑝.
+So remember multiplication modulo 𝑝 is defined as follows. If you want to perform the
+multiplication modulo 𝑝 of 2 numbers 𝑎 and 𝑏 from the set ℤ⋆, then you perform the integer
+𝑝
+multiplication 𝑎𝑏 and take the remainder, by doing a mod 𝑝 operation, which ensures that the
+resultant remainder is in the set 0 to 𝑝−1. It turns out that this set ℤ⋆, along with this
+𝑝
+multiplication modulo 𝑝 operation, constitutes a cyclic group of order 𝑝−1.
+Why of order 𝑝−1? Because the elements in this set ℤ⋆ are the elements 1 to 𝑝−1, so it has
+𝑝
+𝑝−1 number of elements. And since 𝑝 is prime, 𝑝−1 cannot be prime, that is why the order
+of this group is a non-prime number. And we can prove that this group is a cyclic group. And
+we have efficient algorithms for picking a generator for this group given the factorization of
+𝑝−1. So remember the Diffie–Hellman key-exchange protocol steps that we had seen in the
+last lecture, the public set up that we need there is the description of the group, where as part
+of the description of the group, the details of the generator should also be publicly known. So
+we need polytime algorithm for picking the generator and when I say polytime algorithm, I
+mean polynomial in the number of bits that we need to represent the element of the set ℤ⋆. So
+𝑝
+we have polytime algorithms, efficient algorithm for picking generators for this group, given
+that you are given the factorization of 𝑝−1.
+So that is also a positive of this group. Also it is believed that the DLog problem is indeed
+difficult to solve in this group, provided 𝑝 is sufficiently large. So that is also a good news
+with respect to this group. But the problem here is that DDH problem is not hard in general in
+this group and that means we cannot use this group to instantiate the Diffie–Hellman Key
+Exchange Protocol. Because remember for the security of the Diffie–Hellman Key-Exchange
+protocol, namely for the strong-privacy of the Diffie–Hellman Key-Exchange protocol, we
+need that the DDH problem should be difficult to solve in the underlying group. So if I use ℤ⋆,
+𝑝
+along with the operation multiplication modulo 𝑝 as my underlying cyclic group and perform
+operations as per the steps of the Diffie–Hellman Key-Exchange protocol, then it is not
+guaranteed that the resultant key-exchange protocol satisfies the notion of strong-privacy.
+Because it is not guarantee that the DDH problem in this specific group is hard. So that means
+this group is suitable only to instantiate those applications or those cryptographic primitives,
+whose security is just based on the DLog assumption and not on the DDH assumption, which
+is not the case for the Diffie–Hellman Key-exchange protocol.
+So that is the bad news with respect to this group. So that means you can see now the group ℤ⋆
+𝑝
+with operation multiplication modulo 𝑝 may not be suitable group to instantiate the Diffie–
+Hellman Key-exchange protocol, it is an inappropriate cyclic group.
+Now consider the additive group. So the previous group ℤ⋆ with the operation multiplication
+𝑝
+modulo 𝑝 was a multiplicative group. Now consider an additive group, where my set is ℤ ,
+𝑝
+consisting of the elements 0 to 𝑝−1 and my operation is addition modulo 𝑝, where addition
+modulo 𝑝 on elements 𝑎 and 𝑏 is defined as follows: you perform the integer addition of 𝑎 and
+𝑏 and take the reminder with respect to the modulo 𝑝. That is the way we define addition of 𝑎
+and 𝑏 modulo 𝑝. So with respect to this group the following facts are known. First of all, this
+group is known to be a cyclic group and that too of prime order. Because the elements in the
+set ℤ are 0 to 𝑝−1, namely it has 𝑝 number of elements, where 𝑝 is a prime and it is known
+𝑝
+to be a cyclic group. So that is a good news. And another interesting property of this prime-
+order group, is that every element, except the identity element is a generator and this is not only
+specific to this group. This property holds with respect to any group which has a prime order.
+The fundamental fact which comes from abstract algebra is that if you have a group whose
+order is prime, namely it consists of prime number of elements, then any element from that
+group except the identity element of that group is a generator. So picking generator is not at all
+going to be a sophisticated task. If we operate or if we perform operations in this group, you
+can pick any element except 0, that is bound to be a generator.
+However, the most unfortunate part or the most unfortunate fact with respect to this group is
+that the DLog problem is very, very easy to solve in this group. In poly amount of time you can
+compute the DLog of any randomly chosen element from this set with probability 1. So what
+exactly will be an instance of the DLog problem in this group? So you pick a random index 𝛼
+in the set 0 to 𝑝−1, because your group is of size 𝑝. And you compute 𝛼𝑔, where 𝑔 is the
+publicly known generator. And say the resultant output is 𝑢 and the challenge for you is to
+compute this unknown 𝛼, such that 𝛼𝑔 modulo 𝑝 would have given you 𝑢. So what are the
+things known to you, you are knowing 𝑔 here, you are knowing 𝑢 here and you know that
+everything is related modulo 𝑝 here and your goal is to find out 𝛼 here.
+It turns out that we can easily compute 𝛼 here, by multiplying both the side with the
+multiplicative inverse of 𝑔. And multiplicative inverse of 𝑔 modulo 𝑝 can be computed in
+polynomial amount of time. And if you multiply both the sides with multiplicative inverse of
+𝑔, then the effect of 𝑔 cancels out, and what you are left with, is 𝛼. And hence you are
+obtaining the value of 𝛼, namely the discrete log of 𝑢 to the base 𝑔 in polynomial amount of
+time.
+So I am not giving the full details of the discrete log solver for this group, but that is the overall
+idea. So even though this specific group has some nice properties, namely it is a prime order
+cyclic group, picking generator is not a difficult task, the most unfortunate part here is that the
+DLog problem is very, very easy to solve and that automatically implies that the CDH problem
+is easy to solve. And which automatically implies that DDH problem is also easier to solve in
+this group. So that means this group cannot be used at all to instantiate any cryptographic
+primitive, whose security is based on the hardness of DLog problem, CDH problem, DDH
+problem.
+(Refer Slide Time: 10:24)
+So now let us see another group, which is quite appropriate to instantiate cryptographic
+primitives based, on the difficulty of DLog and CDH and DDH problems. And this group is
+basically a prime-order cyclic sub group of the group ℤ⋆, with the operation multiplication
+𝑝
+modulo 𝑝. So let 𝑝 and 𝑞 be primes, publicly known, such that 𝑝 is related to 𝑞 in this form,
+namely 𝑝 = 𝑟𝑞 + 1, where 𝑟 is also publicly known.
+And then let me define a set 𝐺 to be the set of all element of the form ℎ𝑟 modulo 𝑝, where ℎ
+belongs to the set ℤ⋆. So pictorially what I am doing here is, you imagine the elements in this
+𝑝
+bigger circle as the elements of ℤ⋆ and ℤ⋆ has 𝑝−1 number of elements, because my
+𝑝 𝑝
+underlying operation is multiplication modulo 𝑝. What I am doing here is in the set 𝐺, I am just
+collecting a smaller subset of elements from ℤ⋆.
+𝑝
+Namely I am collecting all the 𝑟𝑡ℎ residues modulo 𝑝. Why 𝑟𝑡ℎ residues? Because I am taking
+ℎ from ℤ⋆ and raising it to the power 𝑟 and taking modulo 𝑝. And that is why the result can be
+𝑝
+viewed as 𝑟𝑡ℎ residue modulo 𝑝. For instance, if 𝑟 = 2, then basically 𝐺 consists of all the
+elements, which are perfect squares modulo 𝑝, because I will be collecting elements of the form
+ℎ2 mod 𝑝, where ℎ belongs to ℤ⋆.
+𝑝
+Whereas if 𝑟 would have been 3, then 𝐺 basically consists of all the elements which are perfect
+cube modulo 𝑝 and so on. So in general if 𝐺 is some ℎ𝑟, then 𝐺 is the set of all 𝑟𝑡ℎ residues
+modulo 𝑝. So that is the way I am computing this set 𝐺 here. And a very interesting result from
+number theory, which I am not going to prove here, explicitly states that the collection 𝐺 or the
+subset 𝐺, which is a subset of ℤ⋆, along with the operation multiplication modulo 𝑝, constitutes
+𝑝
+a group of order 𝑞.
+Namely the set 𝐺 will have 𝑞 number of elements. And since I have selected 𝑞 to be a prime,
+that means the order of 𝐺 is a prime. And we can prove that if you perform the operation
+multiplication modulo 𝑝 on the elements that we have selected in the set 𝐺, then it satisfies the
+group axioms. Namely we can prove that the elements in 𝐺 can be expressed as the powers of
+a generator, where the indices of the powers will be in the range 0 to 𝑞−1, for some generator
+𝑔, belonging to the set 𝐺. And moreover the important interesting property that we obtain here
+is that since my set 𝐺 or group 𝐺 has prime order, every element in this set 𝐺, except the identity
+element, will be a generator for the subgroup which I have picked. Why I am calling it
+subgroup? Because the elements in the set 𝐺 is a subset of the elements in ℤ⋆. But the operation
+𝑝
+in this set 𝐺, namely multiplication modulo 𝑝, is the same as the operation in the bigger group
+namely ℤ⋆. That is why I am calling it as a subgroup. So since the order of this subgroup is
+𝑝
+prime, every element from this subgroup will be a generator, except the identity element.
+Moreover, for the subgroup that I have chosen here, we have efficient algorithms for picking
+random elements as well as for performing group exponentiation.
+So if you recall the steps of the Diffie–Hellman key-exchange protocol, their sender and
+receiver have to pick random elements from the underlying group over which they are
+performing the operations. So for that we need to have efficient algorithm, polytime algorithms,
+for picking random elements from the group. And it turns out that if I set my group to be the
+set of all 𝑟𝑡ℎ residues modulo 𝑝, then I have an efficient algorithm for picking random elements
+from this group and for performing group exponentiation. And it turns out that DLog, CDH,
+DDH, all these problems are believed to very, very hard for sufficiently large values of 𝑝 and
+𝑞, if I pick my subgroup 𝐺 to be the set of all 𝑟𝑡ℎ residues modulo 𝑝.
+(Refer Slide Time: 14:58)
+So let us see an illustration of prime-order cyclic subgroup of ℤ⋆. So imagine 𝑝 = 11, where
+𝑝
+𝑝 = 11 is a prime number. So I can express 11 in the form 2×5+1 and ℤ⋆ basically consists
+11
+of the elements 1 to 10. So if I take my 𝑞 to be 5, then 𝑝 and 𝑞 are related as 2 times 5 + 1. So
+I can take my 𝑟 to be 2 and what I can do is, I can set my set 𝐺 to be all the perfect square
+modulo 11.
+Namely I take all the elements ℎ from the set ℤ⋆ raise it to the power 2 and do modulo 11.
+11
+And the resultant output is my collection 𝐺. So what I have done in this table, is I have taken
+all the elements from the set ℤ⋆ and the resultant squares and if I take the resultant squares I
+11
+obtain my set 𝐺. Namely my set 𝐺 consists of the elements 1,3, 4, 5, 9 and you can see in the
+table, that under the squares, the elements 1,3, 4, 5, 9 are repeated twice.
+So 12 gives me 1, and so does 102. 22 gives me 4, so does 92. 32 gives me 9 and 82 gives
+me 9 and so on. This is because any perfect square, namely an element in the set 𝐺 will have
+2 square roots, because it is a square residue. So it will have 2 square root modulo 𝑝. And if
+one of the square roots is 𝑎 then the other square root will be −𝑎. And −𝑎 here is nothing
+but 𝑝−𝑎.
+So for instance if I take the element 9, which is an element of 𝐺, then it has 2 square roots
+because it is the result of 32, so that is why 3 is one of the square roots. And similarly 9 is the
+result of 82 modulo 11 and that is why 8 is also one of the square roots of 9. And it is easy to
+see that the subset 1, 3, 4, 5, 9 along with the operation multiplication modulo 11 constitutes a
+group of order 5.
+You can verify that in the same way, for the same example where 𝑝 = 11, I can take my 𝑞 to
+be 2 and accordingly 𝑟 will be 5. And now if I focus on the fifth residues modulo 11, namely
+the collection of all ℎ5 module 11, where ℎ belongs to ℤ⋆ , then I obtain the subset 1, 10
+11
+and this subset 1,10, we can see that it actually constitutes a cyclic group of order 2. Because
+it has 2 elements and it has the identity element and 10 is the generator. So that is an illustration
+here. But I have not proved the generic results. Namely if I take 𝑝 and 𝑞 to be on the form
+𝑝 = 𝑟×𝑞 +1, then the set of all 𝑟𝑡ℎ residues gives you a cyclic group. I am not proving that,
+you can see any of the standard references for number theory for the proof of that fact.
+(Refer Slide Time: 18:11)
+So now the question is, we have seen that we can form a prime-order cyclic subgroup of ℤ⋆
+𝑝
+and DLog, CDH, DDH problems are believed to be very difficult in those cyclic subgroups.
+The questions turns out that what should be the magnitude of the resultant 𝑝 and 𝑞 to ensure
+that indeed the DLog, CDH and DDH problems are difficult in the resultant subgroups.
+So the problem that we want to address here is we are given 𝑝 and 𝑞 which are primes, where
+𝑝 is of the form 𝑟𝑞 +1. And we have found a set of 𝑟𝑡ℎ residues, which we know is a cyclic
+group, which has a generator 𝑔 and say the number of bits that we need to represent 𝑝 is ℓ and
+the number of bits that we need to represent 𝑞 is 𝑛. Now the best known algorithms for solving
+the discrete-log problem in the subgroup that we have formed here, it falls under 2 categories.
+We have the Class I algorithm that we know for solving the discrete log problem. Their running
+time is of order √𝑞 . And now since 𝑞 is of the magnitude 2𝑛, that means √𝑞 will be of the
+𝑛
+magnitude 22. So even though this is exponential time in the underlying security parameter,
+we have to very judiciously decide the value of 𝑛, when we are instantiating this subgroup for
+instantiating a cryptographic primitive whose security is based on the DLog assumption.
+It turns out that if you set 𝑛 = 256, namely if we select 𝑞 which is a 256 bit prime and
+accordingly set a prime 𝑝 where 𝑝 and 𝑞 are related by the relationship that 𝑝 is 𝑟𝑞 +1, then
+just by setting 𝑛 = 256, we achieve a level of security which is comparable to AES-128. So
+remember when we saw the practical instantiation of block cipher, like AES, DES, where we
+aim for the practical security and by practical security of AES-128, I mean that the best possible
+attack that an adversary can launch to recover an AES key, where the adversary is given several
+(𝑥,𝑦) pairs, where 𝑥 is the AES input and 𝑦 is the corresponding AES output, under an
+unknown key, then the complexity of the best known attack should be of order 2128. So it turns
+out that if we instantiate any cryptographic primitive based on the hardness of DLog problem
+by selecting a cyclic subgroup of ℤ⋆ by setting 𝑛 = 256, then the best known algorithm for
+𝑝
+256
+solving the DLog problem by this class of algorithm will take time roughly of order 2 2 , which
+will be of order 2128. That means we get the same level of security, as your AES-128 would
+have provided.
+Whereas the Class 2 algorithms for solving the DLog problem in this cyclic subgroup, its
+running time is of order 2 to the power order poly logarithmic in the number of bits that we
+need to represent 𝑝. So as of 2016, this Class 2 algorithm can be used to solve instances of
+DLog problem and for any instantiation of the cyclic subgroup where ℓ is 768. And it is
+suggested that to have meaningful notion of security we should operate by setting ℓ to be 2048.
+That means if we summarize, to tackle the class 1 algorithms and Class 2 algorithms that we
+have for solving the DLog problems in this cyclic subgroup, to ensure that we have reasonable
+amount of security or the running time of the adversary for solving the discrete log problem is
+of sufficiently large order, we have to perform computations modulo 2048 bit prime number.
+That means say for instance if we use the Diffie–Hellman Key-exchange protocol and if we
+instantiate the steps of the Diffie–Hellman Key-exchange protocol by setting my set 𝐺 to be
+set of all 𝑟𝑡ℎ residues modulo 𝑝, then I have to ensure that my 𝑝 should be a 2048 bit large
+prime number. That means both sender and the receiver have to perform computations modulo
+this large prime number, which actually reduces the running time of both sender and the
+receiver.
+So even though we have now a candidate cyclic subgroup which we can now use to instantiate
+any cryptographic primitive, whose security is based on the hardness of DLog, CDH and DDH
+assumptions, it turns out that the running time of the sender, receiver or all the involved parties
+also reduces. Because we are going to perform operations modulo a very large prime number.
+So an interesting question will be, can we have other kind of candidate cyclic groups, where
+we do not have to perform operations modulo such a huge prime number, but still the CDH
+problem, DDH problem and DLog problems are difficult to solve in those alternative groups.
+Snd in the next lecture, we will see one such candidate group. So that brings me to the end of
+this lecture.
+In this lecture we have introduced one candidate cyclic group, namely the cyclic subgroup of
+ℤ⋆ with respect to the operation multiplication modulo 𝑝, and we believe that the CDH
+𝑝
+problem, the DLog problem and DDH problem are indeed difficult to solve in this group.
+However to obtain practical level of security, we have to set the value of the modulus 𝑝 to be
+a very large number, to ensure that sender and receiver obtain reasonable amount of security,
+which actually ends up making the running time of the sender and the receiver also slow. Thank
+you.

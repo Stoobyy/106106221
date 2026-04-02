@@ -1,0 +1,472 @@
+Foundations of Cryptography
+Prof. Dr. Ashish Choudhury
+(Former) Infosys Foundation Career Development Chair Professor
+International Institute of Information Technology-Bangalore
+Lecture-17
+Modes of Operations of Block Ciphers Part II
+Hello everyone, welcome to lecture 16. In this lecture we will continue our discussion regarding
+the modes of operations of block ciphers.
+(Refer Slide Time: 00:36)
+Specifically the roadmap for this lecture is as follows, we will discuss how to design efficient
+CPA secure ciphers using 2 of the modes of operations, namely the output feedback mode and
+counter mode of operation.
+(Refer Slide Time: 00:50)
+So, let us start with the output feedback mode or OFB mode in short. So, the idea here is
+basically sender and receiver generate a pseudo random stream of pad, which is actually
+independent of the plaintext, which sender wants to encrypt. And once the pseudo random stream
+of pad is generated and the message is available, the pseudo random stream of pad is used for
+XORing or masking the message. So let us see how the pseudo random stream of pad is
+generated. So, the sender randomly choose an IV, which we do not as y .
+0
+And the size of the IV has to be the same as the block length of your underlying function F. And
+then imagine we want to generate 3 blocks of pseudo random stream of pads here is how we go.
+So we invoke 3 underlying invocations of the function F, all instantiated with the same key k and
+we feed the IV as block input for the first invocation, obtain the output y , and then we do the
+1
+chaining.
+But now this chaining is different from the CBC mode of encryption that we had seen in the last
+lecture. Here the chaining is independent of the message block because as of now, there is no
+actual plaintext which is getting involved here. So, the output y is fed as the block input for the
+1
+second invocation of the function to obtain the second block of pseudo random stream of pad
+which we could denote as y and then this is fed as the block input for the third invocation.
+2
+And we can continue like this right. So, this is how the pseudo random stream of pad is
+generated. And now if the message is available for encryption, whatever pseudo random stream
+of pad that has been generated till now it can be used to master message depending upon the
+length of the message right. So, you can imagine that encryption here is now a 2 stage process
+and offline process and an online process where in the offline phase or a message independent
+phase a pseudo random stream of pad is generated.
+And during the online phase when the actual message is available, we do the encryption by using
+whatever pad that has been generated in the offline phase as the mask right. So, if the IV is also
+communicated to the receiver and the receiver also can generate a pseudo random stream of pad
+offline and once the message is encrypted from the sender side and communicated back to the
+receiver it can be decrypted properly.
+So, in this specific example, the encryption of the message will consist of the IV and the actual
+encryption namely c c c , right. And to decrypt, we do the corresponding operation namely to
+1 2 3
+recover back the ith plaintext block, what we do is receiver needs the ith block of pseudo random
+stream of pad and which can be computed by just doing this operation and once the ith block of
+pseudo random stream of pad is available it can be XORed from the ith ciphertext block to
+recover back the plaintext.
+That means, it is sufficient in this mode of operation, for the F being just a pseudo random
+function, we do not need the function f to be an invertible function. That is of, it suffice for F(k)
+to be just be PRF. And the advantage of this mode of operation is that that the stream can be pre
+computed and once precomputed the ciphertext computation is parallelizable. That means we
+cannot generate the stream of pads in parallel because the pad generation happens sequentially.
+But once the offline phase is over and the pad is available, whatever message block we want to
+encrypted encryption can happen in parallel right, moreover, the another advantage here is that a
+plaintext may not be a multiple of the block length of your underlying function F, that means
+here we do not require any sophisticated padding to make the length of the message to beto be a
+multiple of the block length of your underlying function before encrypting the message, right.
+So this is unlike your CBC mode of encryption. And it can be proved formally that if your
+underlying keyed function F(k) is a secure PRF, then this mode of operation namely the OFB
+mode is CPA secure, also we can prove that a stateful variant is also CPA secure that means,
+imagine a scenario where sender and receiver are synchronized and they have generated a pseudo
+random stream of pad y y y and which is used to encrypt a message m right.
+1 2 3
+And now, there is a new message m’ for encryption which is available for the sender. So, if the
+sender now wants to encrypt a message m’ using the OFB mode, there is no need to pick a fresh
+IV the y which has been used which was the last block of the pseudo random pad for the
+3
+previous message can be used as the IV for the message m’ and using y we can kick start the
+3
+whole process.
+And generate a fresh pseudo random stream of pad which can be then used for masking the new
+message m’ and it can be proved that a the stateful variant of this OFB mode is also CPA secure
+right. So, more or less we actually get all the advantages that we want or we expect from the best
+possible mode of operation. Namely, now we have CPA security, we have the minimal
+assumption required from the underlying function namely PRF assumption. And if we assume
+that the pad has been generated in the offline phase and ciphertext computation is parallelizable
+and so on. But it turns out that we can do better, right.
+(Refer Slide Time: 06:26)
+And further better mode of operation is the counter mode of operation of the CTR mode. And the
+idea here is more or less the same. Namely, we divide the encryption process into 2 phases. The
+first phase is the message independent phase, where a pseudo random stream of pad is generated,
+and which is later used to do the actual masking of the message. But now, the way the pseudo
+random stream of pad will be generated, everything can be parallelized.
+That means the pad generation as well as the actual encryption can be made parallelized. So here
+is how does counter mode of operation is executed. So as in the OFB mode, we start with a
+random IV, which we call the counter, and the counter is selected randomly from the domain of
+the block length of your underlying function. So it is a uniformly random bit string of length L
+and which will be also a part of the cipher text.
+And then we generate the pseudo random stream of pad, but unlike the OFB mode, we do not do
+any chaining here, the way we generate the pseudo random stream of pad is as follows. So, the
+first invocation of your function F will be with the input counter plus one, the second invocation
+of the function will be with the input counter plus 2 and so on. That means all the invoke
+subsequent invocations of the function will be with an input which is one more than the previous
+value of the counter used in the previous or the previous invocation of the function.
+And once the functions Fs are evaluated on this input, we get the pseudo random stream of
+blocks of pads which can be led to used to actually mask your message for the encryption right.
+So that is the only difference here, the way we are generating the pseudo random stream of pad,
+remaining all the operations remain same as in the OFB mode here. So here again, the actual
+encryption of the message will consist of your counter value, which will be the c block, and
+0
+actually encryptions blocks are the encrypted blocks will be c c c okay.
+1 2 3
+(Refer Slide Time: 08:26)
+So, as in the OFB mode, we can actually formally prove that it suffice for the underlying keyed
+function to just be a PRF over to have the counter mode of operation to be CPA secure. Because
+for the decryption process we do not require any inversion to be computed. So that is why it
+suffice for the underlying keyed function to be just a PRF. More importantly, the encryption as
+well as decryption can happen in parallel. This is because when we if you see closely the way we
+are generating the pseudo random stream of pad.
+If I want to generate y I do not need to depend on y which was the case in the OFB mode, in
+2 1
+the OFB mode and until and unless you generate, y you cannot compute y and hence until and
+1 2
+unless y is computed, you cannot generate y and so on. So that is why the pseudo random
+2 3
+stream of pad generation that was not parallelizable. But the way we are generating the pseudo
+random stream of pad and the counter mode of operation, y can be generated independently of
+2
+y and so on.
+1
+In that sense, both the encryption and the decryption operation can be parallelized right. More
+importantly in the counter mode of operation, if I want to just decrypt a specific ciphertext block,
+and I am not interested in decrypting the other blocks that is possible, and that to by just
+invoking one invocation of the underlying keyed function, for instance, if I just want to decrypt
+c , for decrypting c what I need is y .
+2 2 2
+And y just requires me to invoke the underlying function on the value counter plus 2. So if I
+2
+have the initial counter value, which is there in c , and if I want to decrypt c what I have to do is
+0 2
+I have to create c as the counter value, compute counter plus 2 invoke my underline keyed
+0
+function on the input counter plus 2 generate the pseudo random pad y and XOR it from c
+2 2
+which will give me back m .
+2
+So, depending upon my requirement, I can decrypt any specific ciphertext block by just invoking
+one invocation of the underlying key function, which was not possible in the OFB mode. And
+more importantly, we can prove formally that the stateful variant of the counter mode of
+operation is also CPA secure. That means, if I have a message m, and for that my resulting
+ciphertext is c , c c c , where y was the last stream of pseudo random pad.
+0 1 2 3 3
+And now I have a new message m’, right, so, I do not need to pick a fresh counter value to
+generate a pseudo random stream of pad for the message m’, I can use y as the counter value for
+3
+generating the next sequence of pseudo random pad for the message m’, and the same can be
+done at the receiver end, and it can be proved formerly that the stateful variant is also CPA
+secure. So we have now almost exactly all the features that we required from it, good mode of
+operation of the block cipher.
+And that is why this counter mode of operation is very popular, which is used in several
+instantiations of the real world protocols okay.
+(Refer Slide Time: 11:25)
+So now we want to do rigorous security analysis of the CPA security for this counter mode of
+operation right. So, I am going to use this example. So imagine a scenario where a sender has
+encrypted say a message consisting of 3 blocks right and this is how the counter mode of
+operation would have operated. And we want to prove that this counter mode of operation is
+CPA secure. So before going into the actual security proof of the counter mode of operation.
+Let us consider a variant of this counter mode of operation where everything remains as it is in
+the actual counter mode of operation except that all the invocations of the key PRF are replaced
+by invocations of a truly random function which is an unkeyed function. So, imagine both sender
+and receiver have agreed upon a truly random function which is an unkeyed function, mapping L
+bit strings to L bit strings.
+So, the variant of the counter mode of operation which I denote as Π i is almost the same as
+𝐶𝑇𝑅
+the actual counter mode of operation except that all the invocations of the keyed function F are
+k
+replaced by the truly invocations of the truly random function f. Now, what we are going to
+prove next is that, if we consider this variant of the counter mode of operation based on truly
+random function.
+And if we consider any arbitrary poly time adversary participating in an instance of CPA
+indistinguishability game and makes total of q(n) number of encryption oracle queries then the
+probability with which that adversary can win the CPA game is upper bounded by ½ + (2 q(n)2 /
+2L), right. So if L is actually if we assume that L is some polynomial function of the security
+parameter, and anyhow q(n) is a polynomial function of the security parameter.
+Then overall we end up showing that the probability of any poly time adversary winning the
+CPA game against this truly random function based counter mode of operation is half plus
+negligible, which satisfies the definition of CPA security. So let us first do that. Once we do this,
+later on we will actually show that actual counter mode of operation which we want to prove
+formally to be CPA secure, is not CPA secure, Then it means that there exist a distinguisher who
+can distinguish apart the behavior of the keyed pseudo random function from the behavior of a
+truly random function and which will be a contradiction to the assumption that keyed function is
+a pseudo random function. So that is the overall idea of the proof, we will first consider a variant
+of the counter mode of operation prove it to be CPA secure formally.
+And then we will come back and argue that since the only difference between the actual counter
+mode of operation and a variant of the counter mode of operation is the underlying invocations
+of the function. So, the actual counter mode of operation should also be CPA secure. Otherwise,
+there is a distinguisher who can distinguish apart from the keyed function from the outcome of a
+truly random function right.
+(Refer Slide Time: 14:37)
+So, let us first proceed to prove the CPA security of the truly random function based counter
+mode of operation. So, consider an arbitrary computationally bounded adversary who
+participates in an instance of a CPA game which will consist of 4 phases, we will have pre-
+challenge training phase and we will have a challenge phase, right. And to answer the queries of
+the pre-challenge training phase basically, the challenger will select a truly random function
+which would not be known to that adversary right.
+And all those queries will be encrypted by running the encryption algorithm of the truly random
+function based encryption process. And then once the pair of challenge plaintexts are submitted
+by the adversary, the challenger will pick one of those messages randomly for encryption. And it
+will encrypt it by picking a random counter value, which I denote as CTR* and then c* will be
+basically the value of the CTR* on the truly random function XORed with the message m .
+b
+And then there will be a post challenge training phase, again, where the adversary will adaptively
+submit encryption oracle queries and which will be encrypted as per this modified encryption
+process. And finally, the adversary will output whether this challenge ciphertext is an encryption
+of message m or message m , right. So let us assume that the total number of queries which the
+0 1
+adversary is asking throughout this instance of this experiment is q(n).
+The q(n) is some polynomial function of the security parameter l. Moreover, we also assume that
+each query also consist of at most q(n) number of blocks. So, actually we will assume the worst
+case scenario where there are total of q(n) number of queries and each query is exactly consisting
+of q(n) number of blocks right. So, I denote the ith query for which the adversary has asked the
+encryption oracle service to be M.
+i
+And since M consist of q(n) number of blocks adverse to answer the encryption oracle service to
+i
+answer to encrypt this message M, the challenger need to take q(n) number of counter values.
+i
+So, I denote those counter values as counter i + 1, counter i + q(n) and so on. So, the first
+observation is that if adversary submits the message M for encryption and c is the encryption of
+i
+that message as per this variant of the counter mode of operation, then by seeing the ciphertext
+adversary will learn the value of the unknown truly random function on this counter values,
+namely counter i + 1, counter i + 2 and so on.
+(Refer Slide Time: 17:20)
+Why, so let us consider the i query M which basically consist of q(n) number of blocks, right
+th i
+and for encrypting that message, the challenger will pick a random counter value, which I denote
+as CTR right. And once the counter value is selected, since there are q(n) number of blocks in
+i
+my message m basically the challenger needs to evaluate the truly random function on CTR + 1,
+i i
+CTR + 2 and CTR + q(n), which will generate the sequence of pad blocks which will be XORed
+i i
+with the actual message blocks that are present in the message m to generate the ciphertext
+i
+blocks.
+And the whole cipher text will be communicated back to the adversary as the response from the
+encryption oracle query, since the adversary will know the value of the counter i and counter i +
+1 and so on. The adversary just can simply perform this operation namely, it can XORed the j
+th
+ciphertext block and the j message block present in the message m and that will give him the
+th i
+value of the unknown truly random function on this counter value namely counter i + 2 right.
+(Refer Slide Time: 18:32)
+So, since I am assuming that my adversary is going to make q(n) number of queries those queries
+I am representing as message m m and m and I am assuming that each of those messages
+1 2 q(n)
+further consist of q(n) number of blocks. And I assume that the our challenger in this instance of
+the experiment uses this counter values for encrypting these message blocks namely the first
+message is encrypted using the counter values CTR + 1, CTR + 2, CTR + q(n) so on.
+1 1 1
+So, these are the counter values which are used by the challenger. And as I have seen that based
+on the encryption of his message the adversary learns the corresponding output of the truly
+random function on the corresponding counter values. So that means adversary basically have
+access to the value of the unknown truly random function f and all the counter values which have
+been used by the challenger to respond to the encryption oracle queries.
+Now our goal is to analyze what is the success probability of this adversary in identifying
+whether this challenge ciphertext is an encryption of the message m or whether it is an
+0
+encryption of m and we can split this overall probability into the summation of 2 probabilities.
+1
+So consider the first case when the counter values which are used to prepare the challenge
+ciphertext c* are different from all the counter value which have been used to respond to the
+encryption oracle queries raised by the adversary.
+That is the first case. And the second event is when the counter values which are used to prepare
+the challenge ciphertext overlaps or gets repeated in at least one of the instances of the
+encryption oracle queries namely the counter values which are used to prepare the challenge
+ciphertext overlaps with the counter values which have been used to respond to the adversary’s
+encryption oracle queries. So these are the 2 separate cases.
+(Refer Slide Time: 20:33)
+And let us take the first case and try to analyze what is the probability that in that case, adversary
+is able to win the CPA game right. So we are in the case when the counter values namely CTR*
++ 1, CTR* + 2 and so on, which are actually used for encrypting the challenge plaintext m are
+b
+different from all the counter values which has been used to respond to adversary’s encryption
+oracle queries right, so we are in this case.
+So this is the challenge plaintext m encrypted by evaluating first the truly random function on
+b
+this counter values which have not been used so far in any of the encryption oracle queries to
+generate the pads. And those pads are XORed with the message blocks of the message m to
+b
+generate the ciphertext blocks. So since this counter values CTR* + 1, CTR* + 2 and so on, is
+never repeated. That means from the viewpoint of any adversary the value of the truly random
+function on these new inputs which have never been used truly random.
+Because that is what is the property of a truly random function. That means adversary does not
+know what are the pads which have been used to mask the blocks of the message m . That means
+b
+what we can say is that from the viewpoint of the adversary, his view is as good as if he has seen
+q(n) number of independent instances OTP namely, the first block is encrypted by running an
+instance of OTP where the pad is completely unknown to the attacker.
+The second block of m is encrypted again using a truly random pad, which is unknown to the
+b
+attacker. And similarly the last block of the message m is encrypted by using a truly random pad
+b
+unknown to the attacker. And as we have seen in the case of OTP, if the pads are truly random
+and unknown to the attacker, then it is perfectly indistinguishable or perfectly secure from the
+viewpoint of the attacker.
+That means, if the counter values which have been used for computing the challenge ciphertext is
+not repeated, then we can safely conclude that the probability that adversary wins the CPA game
+is upper bounded by 1/2.
+(Refer Slide Time: 22:47)
+Now let us take the second case when at least one of the counter values which has been used to
+encrypt any of the blocks of the message m has been repeated or has been used it to answer any
+b
+of the adversary’s encryption oracle queries, right. That is the second case. And we will now
+analyze what is the probability that the adversary can win the CPA game in this case. So for that,
+let me consider an event Overlap. So that is an event I am defining.
+i
+And the event Overlap denotes the event that for when the challenger is encrypting the ith
+i
+encryption oracle query from the adversary then the counter values which are used for encrypting
+the blocks of the message m gets overlapped with the counter values, which have been used by
+i
+the challenger to prepare the challenge ciphertext.
+So that is what Overlap means, Overlap means the counter values which have been used for
+i 1
+encrypting the blocks of the first encryption oracle query gets overlapped with counter values
+used for encrypting the message block m and so on. So there could be several ways in which the
+b
+event Overlap could occur, right. So, [CTR +1,…,CTR +𝑞(𝑛)] ∩ [CTR’ + 1,…,CTR’+
+i 𝑖 𝑖
+𝑞(𝑛)] is one possible way in which there could be an overlap between the counter values used
+for encrypting the blocks of the message m.
+i
+And the counter values which have been used to encrypt the blocks of the message m . Namely,
+b
+it could be possible that the last counter value, which is used for encrypting the last block of the
+message m is the same as the first counter value, which is used to encrypt the first block of the
+i
+challenge plaintext that could be one way in which overlap could occur right or it could be
+possible that the first 2 counter values which have been used to encrypt the first 2 blocks of the
+challenge plaintext overlaps are same as the last 2 counter values which have been used to
+encrypt the last 2 blocks of the message m that could be one way in which overlap can occur or
+i
+it could be possible continuing like this.
+If I analyze, it could be possible that another way in which Overlap could occur is that the first
+i
+counter value, which is used to encrypt the first block of the message of m overlaps, or the same
+i
+as the counter value, which is used to encrypt the last block of my challenge plaintext m . So
+b
+these are the various ways in which the Overlap event can occur. So, let us understand the
+i
+consequence of each of these cases right.
+So, before going into the consequence, it should be clear to you that if at all the event Overlap
+i
+occurs, that means there exists some indices j and j*, such that the counter value which is used to
+encrypt the jth block in the message m and the j* block in the message m are same, and if this
+i b
+event occurs, then in this case, the adversary can clearly win the CPA game with probability 1
+because in this case, the adversary will know the counter value, which has been used to encrypt
+the jth block of the message m.
+i
+And adversary will see all the counter values which are actually used for encrypting the
+challenge plaintext m because those counter values are part of the challenge ciphertext. So, as
+b
+soon as the adversary sees that there is an overlap, then based on the value of the truly random
+function, which it has already seen, by seeing the response of the encryption oracle query, it can
+easily identify what has been encrypted in the challenge ciphertext, right.
+So, now we have to understand what exactly is the probability of the event Overlap happening.
+i
+So as I said earlier, the event Overlap can occur in several ways. So if event Overlap occurs
+i i
+because of this case, namely, the last counter value of which is used for encrypting the last block
+of the message m is the same as the first counter value which has been used for encrypting the
+i
+first block of the challenge plaintext.
+If that is the way overlap is occurring, that means that the value of the ith counter value should
+satisfy this relationship. Only if this happens, then the event Overlap could occur in this way
+i
+right. In the same way if the overlap it occurs because of this condition, namely the last 2 counter
+values for the message m and the first 2 counter values for the challenge plaintext m overlaps.
+i b
+If that is that way Overlap is occuring that implies that the value of the counter i should satisfy
+i
+this relationship.
+And in the same way if I consider the scenario where the event Overlap occurs because of the
+i
+fact that the last counter value used for encrypting the last block of the challenge plaintext
+overlaps with the first counter value used for encrypting the first block of the message m then
+i
+for that case the CTR should satisfy this relationship. So, these are the various ways in which the
+i
+event Overlap could occur.
+i
+(Refer Slide Time: 37:57)
+That means I can say that the probability of the event Overlap to happen is the same as the
+i
+counter value i, which is used to encrypt the ith encryption oracle query follows in this range, it
+should, it should lie in this range. If that if it lies in any of this range, then the event Overlap
+i
+could occur. Now, it is easy to see that what's the size of this range, I can always upper bound the
+size of this range to be 2 * q(n).
+And since each of the counter values which are used in the modified counter mode of operation
+is selected uniformly randomly from the set of L bit strings, that is why I can say that the
+probability of event Overlap to occur is always upper bounded by this quantity right. So that is
+i
+the way event Overlap could occur. Now our goal is to analyze that what is the probability that
+i
+the counter values which are used for encrypting the challenge plaintext gets repeated in any of
+the q(n) number of queries.
+So remember, adversary has made q(n) number of queries where each query actually consist of
+q(n) number of blocks. And whatever we have analyzed till now is was with respect to only one
+specific query, namely the encryption oracle query for ith message. So it is easy to apply the
+union rule here because each of this queries encryption oracle queries are independently
+answered by the challenger.
+So if I apply the sum rule, I get at the probability that the event overlap occurs. So now the event
+overlap is defined to be the event that are count any of the counter values used for encrypting any
+of the blocks of the challenge plaintext gets repeated while answering any of the q(n) number of
+encryption oracle queries. So I can apply sum rule right. And by sum rule, I get to the
+probability that the event overlap occurs can be upper bounded by quantity : (2 q(n)2 / 2L).
+(Refer Slide Time: 29:56)
+So now coming back to the answer that what is a probability of adversary winning the CPA
+game against a truly random function based encryption process, as I said earlier, it could be
+divided into 2 cases whether the counter value used for encrypting the challenge plaintext gets
+repeated or not. So overall, I can say that the probability that adversary wins the CPA game
+against a truly random function based encryption process can be written as the sum of 2
+individual probabilities.
+So Pr⁡[𝒜 outputs 𝑏′ = 𝑏 in 𝑃𝑟𝑖𝑣𝐾 𝑐𝑝𝑎 (𝑛) Overlap] is for the case when the event
+𝐴,Π CTR
+overlap does not occur. That means the event that the counter values that is used for encrypting
+the challenge plaintext never gets repeated, but still the adversary wins the CPA game. And the
+second probability is the probability of adversary winning the CPA game under the condition
+that Overlap has occurred right. That means one of the counter value has been repeated.
+Now It is easy to upper bound the first probability here as the probability of sorry, it is always
+possible to upper bound the second probability here by the probability of the event Overlap
+occurring, right. So I am simply applying simple rules of probability here, the first probability
+term is retained as it is. And now we know both of terms here, the value of both the terms here,
+the first probability is basically 1/2,because if the event overlap does not occur, then we are is
+then the situation is the same as in the case of q(n) number of independent instances of OTP in
+which case we know that the probability of adversary winning the CPA game is 1/2. And the
+probability of overlap we have already computed to be (2 q(n)2 / 2L) quantity. So that is the
+maximum probability with which our adversary can win the CPA game against a truly random
+function based CTR mode of operation.
+(Refer Slide Time: 32:02)
+So, this part is done, we have analyzed this, but our actual goal is to show that the pseudo
+random function based counter mode of operation is CPA secure. So, what we are going to do
+now is, we are going to prove that if my underlying keyed function F is a secure PRF, then the
+k
+absolute difference in the winning probability of the adversary absolute difference of the
+adversary winning the CPA game against the PRF mode against a PRF function based counter
+mode of operation.
+And a truly random function based counter mode of operation can be upper bounded by a
+negligible quantity. That is what our next goal is. So this will follow more or less using the same
+argument that we had used to prove the CPA security of our first candidate, CPA secure scheme
+based on the pseudo random function, right. So remember, in that proof, we had first considered
+a hypothetical truly random function based construction, proved its CPA security.
+And then we gave a reduction based argument where we showed that the difference in the
+winning advantage of the adversary between the 2 instances of the CPA game is upper bounded
+by a negligible probability if my underlying function is a pseudo random function. So we can use
+the same or similar argument and end up showing that the difference in the adversary winning
+the CPA game against the actual counter mode of operation.
+And the adversary winning the CPA game against a truly random function based counter mode
+of operation can be upper bounded by a negligible quantity. And since we know that adversary
+winning the CPA game against counter mode of operation is 1/2 + (2 q(n)2 / 2L) by reshuffling
+the term we end up getting that the counter mode of operation using the pseudo random function
+is also CPA security right.
+(Refer Slide Time: 34:05)
+So that is what we end up showing, and which concludes that the counter mode of operation is
+actually CPA secure. So, that brings me to the end of this lecture. To summarize, in this lecture,
+we had seen 2 of the modes of operation, namely OFB mode and counter mode of operation.
+And we had also seen the security proof of the counter mode of operation, the counter mode of
+operation has several attractive features.
+Namely, the encryption and the decryption can happen in parallel. And we do not require any
+sophisticated assumption from the underlying keyed function, it is enough or suffice for the
+underlying keyed function to be just a pseudo random function. And the stateful variant is also
+CPA secure. And these attractive features make the counter mode of operation to be used
+rigorously in the real world protocol. Thank you.

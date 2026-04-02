@@ -1,0 +1,408 @@
+Foundations of Cryptography
+Dr. Ashish Choudhury
+Department of Computer Science
+International Institute of Information Technology – Bangalore
+Lecture -35
+Composing CPA Secure Cipher with a Secure MAC Part II
+(Refer Slide Time: 00:28)
+Welcome to this lecture. So the plan for this lecture is as follows. In this lecture, we will
+continue our discussion on how to compose a CPA secure symmetric cipher and a secure
+MAC generically to obtain an authenticated encryption scheme. So we had already seen one
+approach in the last lecture namely the encrypt then authenticate approach which always
+gives you the guarantee that the composed scheme is an authenticated encryption cipher. In
+this lecture, we will discuss 2 other approaches namely the authenticate then encrypt
+approach and the encrypt and authenticate approach.
+(Refer Slide Time: 01:00)
+So let us start with the encrypt and authenticate approach. So you are given a CPA secure
+symmetric key encryption and you are given a strong CMA secure MAC and this is how we
+compose the 2 primitives using the encrypt and authenticate approach. So the key generation
+algorithm of the composed scheme will independently pick a key for instantiating the CPA
+secure component and for instantiating the MAC component.
+And the overall key for the composed scheme will be the pair (k , k . Now to encrypt a
+e m)
+message as per this encrypt and authenticate approach as the name suggest we first encrypt a
+message using the k part of the key and obtain the cipher text c and then we are
+e
+authenticating. So we are independently authenticating the message m and compute the tag as
+per the tag generation algorithm.
+And the key that we use for computing the tag is the k part of the key and the overall cipher
+m
+text that we obtain as per the composed scheme will be c followed by t, right. So this is
+different from encrypt then authenticate approach right. In the encrypt then authenticate
+approach the tag was computed on the cipher text, but here in this approach the tag is
+computed on the plain text itself.
+And now you can imagine that the decryption happens analogously you take the cipher text
+you parse it as consisting of two parts a c part and a t part. You first verify, you first decrypt
+the c part of the cipher text using the k part of the key and recover the plane text m and then
+e
+you verify whether the tag part t of the cipher text is a legitimate tag on the recovered m part
+and if it so then you accept the recovered m otherwise you reject the recovered m. So that is a
+corresponding decryption algorithm.
+(Refer Slide Time: 03:01)
+Now you want to analyze the security of this approach. It turns out that if we compose the
+CPA secure symmetric encryption and a secure MAC with this approach then it need not
+always lead to an authenticated encryption cipher. It depends upon the underlying CPA
+secure instantiation and the underlying instantiation of your MAC that means generically it is
+not guaranteed that this way of composing the 2 primitives is always going to lead to an
+authenticated encryption cipher and the problem is the following.
+Imagine we have a message authentication code where the tag generation algorithm is
+deterministic right. So we had seen during our discussion on the message authentication code
+that as far as the security of the message authentication code is concerned it is not necessary
+that your message authentication code should have a randomized tag generation algorithm.
+Even if the tag generation algorithm is deterministic we can achieve security.
+So now imagine that we are instantiating this encrypt and authenticate approach using MAC
+whose tag generation algorithm is deterministic. If this is the case then an encryption of a
+plain text m with a key k , k as per the composed scheme will always produce a cipher text
+e m
+where the t part of the cipher text will remain the same, right because if you see the
+encryption box here for the composed scheme, even if my underlying encryption process is
+CPA secure the c part of the cipher text for the same message m right will be different
+because that is coming because of the fact that my underlying CPA secure scheme will be
+randomized. So the c part of the encryption of the same m again and again under the same
+key will produce a different c part for the overall cipher text.
+That is why I am denoting it as *, but the t part namely the tag part of the cipher text which I
+am going to obtain in this composed scheme for the same message m under the same key k
+will be the same will always going to give me the same tag namely t right and if that is the
+case then it is very easy for any adversary to distinguish apart an encryption of the message
+m from an encryption of the message m as per this composed scheme.
+0 1
+And that is the major flaw in this approach of combining a CPA secure scheme with a secure
+message authentication code it is not necessarily guaranteed that the composed scheme will
+always be an authentication encryption cipher. It depends upon your underlying instantiation
+of the MAC whether it is deterministic or non deterministic and that is why this approach is
+not generally recommended.
+Because we are interested in an approach which always lead to an authenticated encryption
+cipher irrespective of whether irrespective of the instantiation of the underlying CPA gadget
+and the underlying MAC gadget.
+(Refer Slide Time: 06:02)
+So now let us discuss the third approach using which we can compose a CPA secure scheme
+and a message authentication code this approach is called as the authenticate then encrypt
+approach. So again we are again two primitives a CPA secure primitive and a message
+authentication code primitive and the composed scheme is as follows. So the key generation
+algorithm will output a key for the CPA secure primitive independently.
+And the key for the message authentication code independently and the overall key will be k
+e
+and k then now as the name suggests to encrypt the message what we do is we first
+m
+authenticate the message. So authenticating the plain text we use the key k from the overall
+m
+key and compute the tag and now once the tag is obtained both the message as well as the tag
+they are combined they are concatenated, and then that is considered as the new plain text
+and encrypted using the k part of the overall key and the cipher text is obtained and the
+e
+overall cipher text that we obtain that from the composed scheme is considered to be the c
+and that is why the name authenticate then encrypt. We are first authenticating the message
+and treating it itself as the part of the plain text by appending it to the plain text.
+And then the appended plain text and the tag is encrypted as per the underlying CPA secure
+scheme to obtain the overall cipher text of the composed scheme and you can think the
+decryption operation analogously, you have a cipher text to decrypt what you do is you first
+decrypt the cipher text as per the decryption algorithm of the underlying CPA secure scheme
+and the resultant output you parse it as 2 components the message part, and the tag part and
+then you verify whether the t part of the recovered output is indeed a valid tag on the
+recovered m part if it is so then accept the m part otherwise you reject the m part and output
+bot that is the corresponding decryption algorithm.
+(Refer Slide Time: 08:14)
+So now we want to analyze that is this approach of composing the CPA secure scheme and a
+message authentication code is always going to lead to an authenticated encryption cipher
+irrespective of the underlying instantiation of the CPA secure scheme and the instantiation of
+the underlying MAC component and it turns out that the answer is no. This approach need
+not always guarantee you an authenticated encryption cipher.
+In fact what we are going to now show is we are going to see that the CBC mode of
+encryption for encrypting arbitrary long message when composed with any secure MAC as
+per this approach namely authenticate then encrypt approach need not give you an
+authenticated encryption cipher.
+(Refer Slide Time: 09:00)
+So just recall what exactly is the CBC mode of encryption we have not formally proved that
+it is CPA secure, but there is a well know proof that indeed the CBC mode of encryption is a
+CPA secure mode of encryption. So in the CBC mode of encryption we are given a keyed
+pseudo random permutation and here I am assuming that a key length is n bits and the block
+length is L bytes.
+And there are 2 ways by which the CBC mode of encryption works depending upon whether
+the number of bytes in the plain text which you want to encrypt is a multiple of L or not. If it
+is a multiple of L then basically you divide your message into several blocks of L bytes and
+here is how you do the cipher text computation. You start with a random IV and then you do
+the chaining.
+That random IV it is XORed with the first block of the message and then the output is
+considered as the block input for the first invocation of your F and that is a first cipher text
+block and that first cipher text block is xor with the next block of the message and that is
+considered as the input for the second instantiation of F and output is the second cipher text
+block and so on and that is why the name chaining here cipher text block chaining here.
+(Refer Slide Time: 10:18)
+On the other hand, if the message which you want to encrypt if the number of bytes is not a
+multiple of L then you need to do some padding here and we had discussed one of the
+popular padding namely PKCS version 5 padding which is a highly popular padding used
+practically and idea of this padding is as follows. So imagine that let b be the number of bytes
+which you want to append to the last block of the plain text to ensure that the number of
+bytes, and the padded message is a multiple of L. So what we do is once we identify the value
+of b we add or we pad those many bytes to the last block of message and each of those bytes
+represents the value b and once we now have the padded message we compute the encryption
+as per the usual CBC mode of encryption. To do the decryption we perform the decryption as
+per the usual CBC mode of decryption and now we have to remove the padding.
+To remove the padding what we do is we take the last block of the recovered message in this
+example let us say m ’ and we take the last byte and read the value b and then we see whether
+2
+all the last b bytes represents the value b or not; if it is if the answer is yes then we simply
+remove those bytes because we now know that they are the padded bytes and take the
+remaining thing as the recovered plain text.
+Whereas in the last b if any of the last b byte does not represents the value b then we output
+the decryption algorithm outputs bad padding right. So you might be wondering that the
+number of bytes that we need to pad might be in the range 0 to L – 1, 0 because it might the
+case that the number of bytes and the message is already a multiple of L in which case we did
+not have to add anything.
+And L – 1 because it might be the case that the last block of the message is just 1 byte in
+which case we need to add a padding of L – 1 bytes, but that is not the case because we need
+an invertible padding or an unambiguous padding to ensure that the decryption happens
+properly and to ensure that the actual number of bytes that we need to pad should be in the
+range 1 to L.
+That means if we do not need to pad anything then to indicate it to the receiver in an
+unambiguous fashion we actually need to add a full dummy block consisting of L number of
+bytes all of them representing the integer L right. So that is why the range of b is not in the
+range 0 to L – 1, but rather it is in the range 1 to L.
+(Refer Slide Time: 12:59)
+So now what we are going to discuss is we are going to discuss that the CBC mode of
+encryption is not CCA secure and for demonstration purpose I am considering an instance
+where say sender has the message where the first block of size n bits and the second block is
+not a size n bits as a result a sender has done a padding and so it has padded the required
+padding here and it has now a padded message consisting of 2 blocks.
+And it encrypts the padded message as per the CBC mode of encryption. The resultant cipher
+text block are c c , c and I call this last block of the message namely the block with the
+0 1 2
+padding as 𝑚 and remember that the way a receiver is going to perform the decryption of
+2
+the cipher text c , c , c is as follows : to recover the block 𝑚 it is going to first compute the
+0 1 2 2
+inverse of the function pseudo random function or pseudo random permutation with the key k
+on the input c .
+2
+And whatever comes out as the outcome that is going to xor with the cipher text block c and
+1
+that will give him 𝑚 right and adversary is also aware of this decryption process. What
+2
+adversary is not knowing in this case is the value of the key k. Now the interesting
+observation here is that any modification which is made in this first cipher text block namely
+c is going to result in the corresponding modification in the recovered block 𝑚 after the
+1 2
+CBC decryption right.
+So let me demonstrate what I mean by that so imagine that sender has sent this cipher text c ,
+0
+c , c and imagine that adversary has modified the cipher text to another cipher text where
+1 2
+only the cipher text block c is changed to c ’ where c ’ is nothing but the xor of the actual c
+1 1 1 1
+with some value 𝛥 where 𝛥 is known to the adversary.
+Now when the receiver receives this modified cipher text and if it tries to decrypts and
+recover the second padded message block then it is going to result in what the actual receiver
+should it results in what receiver is supposed to recover back xor with 𝛥 because now instead
+of c the receiver is going to perform a decryption using c xor with 𝛥 because my first cipher
+1 1
+text block is now modified to c ’.
+1
+Where c is xor of the 𝛥 [lambda] with actual c so that means the recovered 𝑚 will be the
+1 1 2
+actual 𝑚 xor with 𝛥 and the idea of this CCA insecurity of the CBC mode of the encryption
+2
+is that since adversary knows this fact that any change which it makes in c is going to result
+1
+in the corresponding effect while decrypting 𝑚 at the receiving end adversary can utilize this
+2
+fact by issuing by computing modified cipher text.
+And submit it as decryption oracle queries and based on the response of the decryption based
+on the response that it sees from the decryption oracle service adversary can find out any
+specific byte of m which the adversary is interested in.
+(Refer Slide Time: 16:56)
+And this attack is called as a padding oracle attack why it is called padding oracle attack the
+name will be clear soon. So imagine a scenario where we now have a sender and a receiver
+and say sender has a message consisting of 2 blocks and say it has padded the second block
+with the necessary number of bytes as per the CBC mode of encryption and the PKCS
+padding.
+And the resultant cipher text has been communicated to the receiver and the adversary does
+not know the value of key, it does not know the block content m and m , but it knows or it
+1 2
+knows the relationship that how exactly the decryption is going to happen at the receiving
+end. Now what this adversary does is it intercepts this cipher text and it produces a new
+cipher text by replacing the first cipher text block with another cipher text block c ’ where c ’
+1 1
+is different from c only in the first byte.
+1
+And it waits to see the response of the receiver namely it waits to see what exactly is the
+output of the decryption algorithm at the receiving end and this can happen in the real world
+right because the receiver is thinking that the cipher text c , c ’, c has come from the sender
+0 1 2
+and is going to decrypt that cipher text as per the CBC decryption algorithm and depending
+upon whether the padding is correct or not it is either going to accept the message if the
+padding is correct or it is going to output incorrect padding message right.
+So that output from the receiving side can be now observed by that attacker. So what the
+attacker does is if it sees that the response from the receiver decryption algorithm is bad
+padding then it gives an indication to the adversary that the value of the number of bytes
+which have been padded is L and this is because the bad padding will occur only when the
+receiver performs the decryption, the last byte that it obtains in the recovered m has the
+2
+value L.
+And as per the decryption algorithm the receiver would have passed all the L bytes in the
+recovered m block and would have checked whether all of them represents the value L or
+2
+not, but what the adversary has done is it has made changes in the first byte of the first cipher
+text block which would have actually changed the first byte of the recovered second block
+which would not be the same as the value L.
+And then only the decryption algorithm would have thrown the error message bad padding
+that means if the bad padding error message is coming as a response from the receiver side
+then that gives an implication to the adversary that what exactly is the value of number of
+bytes which have been padded and that itself is a breach of security because if at all the CBC
+mode of encryption would have been secure, then even the amount of padding which has
+been done by the sender should have been hidden from the adversary, but now you can
+clearly see here an attack by which the adversary just by getting access to the decryption
+oracle service can identify what exactly is the value of the number of bytes which have been
+padded and this also signifies that why this attack is call as the padding oracle attack.
+Because just by modifying the bytes in the first cipher text block and seeing the response of
+the receiver adversary is basically getting to know whether what kind of padding has been
+done whether the padding satisfies some relationship or not and that is why the name padding
+oracle attack, adversary is getting access to some kind of padding oracle here.
+In the same way what this adversary could do is it could produce another modified cipher text
+where instead of changing the first byte it is now changing the second byte of the first cipher
+text block and it waits to see the response of the receiver. Again if the bad padding error
+message comes out from the receiver side then that gives an indication to the adversary that
+the amount of bytes which have been padded is L – 1.
+Because since the adversary is changing the second byte of c that will in fact change the
+1
+second byte of the recovered m block and if the bad padding error comes it will come only
+2
+because the value of b is L – 1 in which case the receiver would have expected all the L-1
+bytes of the recover m to represent the value L – 1 right but that is not going to happen but
+2
+because the second byte of the recovered m has already changed at the decryption end.
+2
+So if at all the bad padding error message comes here then that gives an indication to the
+adversary that the value of b is L – 1 and not only that, adversary can in fact keep on
+submitting modified cipher text like this suppose it submits another modified cipher text
+where it just changes the last part of c and again if the response from the receiver side is bad
+1
+padding then it gives an indication to the adversary that the value of b = 1.
+So what basically now the summary is that the adversary can prepare L number of modified
+cipher text where in the first modified cipher text the first byte is changed and the second
+modified cipher text and the second byte of c has changed and the third modified cipher text
+1
+the third byte of c has changed and so on and it is just waits to see that corresponding to
+1
+which of the modified cipher text the receiver is sending bad padding message and when he
+is not sending bad padding message.
+So it turns out that the left most modified byte for which the padding error is received from
+the receiving side or the receiver side reveals the value of b namely the value of padded bytes
+and that itself is a breach of security here right.
+(Refer Slide Time: 22:59)
+So now what we are going to show is that not only adversary can learn the amount of bytes
+which has been padded by the sender. It can also learn any specific message byte in which the
+adversary is interested in. So imagine the adversary has already learned the value of the value
+of b namely the number of bytes which have been padded and now it wants to learn the last
+byte of the message which is right now unknown for the attacker.
+And idea again here is the same adversary will keep on playing with the some specific bytes
+of the first cipher text block and it will submit the modified cipher text to the receiver which
+actually means he is trying to get the decryption oracle service and based on the response that
+it sees from the receiver whether an error has been issued or not it learn some relationship
+between unknown byte B and the value of b which is now known to the attacker.
+And based on that relationship it can completely recover back the contents of the unknown
+byte value B. So here is how it is performed. So what an adversary does not is it prepares the
+modified block which I denote as 𝛥 and what is happening in this modified 𝛥 block is that a
+i i
+last b bytes represents binary string corresponding to the xor of the value b and b + 1. So that
+is what is the binary content of the last b bytes.
+And the b + 1th byte from the last here represents the value i, i in integer. So that is what is
+the modified block 𝛥 which the adversary has computed and now what it does is instead of
+i
+forwarding the actual cipher text c , c , c to the receiver, it forwards the modified cipher text
+0 1 2
+to the receiver on behalf of the sender where in the modified cipher text the first cipher text
+block is an xor of the existing c and 𝛥.
+1 i
+And now if you recall the way decryption is going to happen at the receiving end for this
+modified cipher text; in the recovered m block the last b bytes will now have the value b + 1
+2
+whereas the b + 1 th byte will have the content B namely the unknown byte xor with i because
+of the fact that the recovered m would have been computed by this operation right and now
+2
+after recovering this block m what the receiver is going to do is it will parse the last byte
+2
+content which is b + 1.
+So it will think that as if the sender has padded b + 1 number of bytes and it will parse
+whether all the last b + 1 bytes represents the integer value b + 1 or not. If it is not then it will
+throw an error message namely a bad padding otherwise it will proceed to decrypt a
+recovered m right. So that means if the message bad padding comes as a response from the
+2
+receiver then adversary learns that the unknown byte contain B xor with i is not equal to b +
+1.
+Whereas if the bad padding message does not comes out that means the unknown byte b xor
+with i is = b + 1 right. So that gives the adversary equation in the unknown byte b and
+everything else is now known to the attacker the value of i is known the value of b is known
+so it can just solve this equation and learn the unknown byte b and by carrying out a similar
+attack basically adversary can learn any specific byte of the message in which the adversary
+is interested here right.
+Now you can clearly see that just by getting a decryption oracle service here namely a
+padding oracle service here whether the padding is correct or not for the modified cipher text
+adversary could learn end up learning the not only the amount of bytes which have been
+padded by the sender, but also any specific message bytes.
+(Refer Slide Time: 27:08)
+So that shows that CBC mode of encryption is not CCA secure, but it is CPA secure. So now
+let us come back to this authenticate then encrypt approach and then let us see how exactly
+this composed scheme that we are going to obtain by this authenticate then encrypt approach
+will look like if we instantiate the underlying CPA secure scheme by the CBC mode of
+encryption and take any MAC instantiation which is secure.
+So the way the encryption is going to happen in this composed scheme will be as follows. So
+imagine you have a plain text then first we are going to compute the tag on that message
+because we are in the authenticate then encrypt approach. Once we have computed the tag
+then this overall message and the tag together is treated as a plain text to be encrypted as per
+the CBC mode of encryption and to do the CBC mode of encryption.
+Depending on whether this message and the tag altogether the number of bytes concatenated
+with t is a multiple of the number of bytes which is present in the underlying pseudo random
+permutation we have to do a padding namely we have to do a PKCS padding right. So
+assume p denotes the bytes which we have padded altogether this whole thing is now
+encrypted as per the CBC mode of encryption.
+So that is how the cipher text will come out in the composed scheme as per the authenticate
+then encrypt approach if we use the CBC mode of encryption to instantiate the underlying
+CPA secure encryption scheme. On the decryption end what we are going to do is if we
+obtain a cipher text 𝑐 c cap the first decrypt as per the CBC mode of decryption and on
+decryption whatever we obtain we treat it as message followed by tag followed by the
+padding and we first check for the padding and if the padding is not proper or it does not
+satisfies the requirement of PKCS padding then we issue a padding error message, but if the
+padding is proper then we strip of the padding and then only focus on the message, tag part
+and then check whether the t part of the recovered thing is actually a proper tag on the
+recovered message part or not if not then we throw an authentication error message.
+The interesting part to notice here is which actually is the root cause of the problem is that,
+that a tag t which we are computing at the encryption end it just maintains the integrity of the
+message m, but it does not have to do anything with the padding which we are doing to
+actually encrypt the whole thing as per the CBC mode of encryption right. So the tag t does
+not protect the integrity of the pad p.
+(Refer Slide Time: 30:01)
+Also you can see here that 2 types of error messages are thrown during the decryption. The
+padding error is first issued if the padding itself is incorrect, but if the padding is correct then
+we would further go and check whether the tag part is correct or not and accordingly we
+throw an authentication error right. So the idea which can be exploited here by the adversary
+to prove that this composed scheme is not CCA secure as the following.
+Imagine that an adversary tries to mess up with this encryption process by coming up with a
+new cipher text of its own. So to come up with new cipher text basically it has to come up
+with some c’ and it can forward those c’ to the receiver and wait to see what kind of error
+messages are thrown by the receiver. It turns out that if on decrypting c’ the padding turns out
+to be incorrect, then that error message will be issued faster that means cipher text which are
+having incorrect padding are going to be rejected faster compared to cipher text which have
+correct padding but incorrect MAC tag and that itself is a kind of clue to the adversary to
+identify the amount of padding which has happened at the encryption end that means
+depending upon the error message which is going to be thrown by the receiver, whether if the
+error message is fast that means it corresponds to a bad padding error message and if the error
+message is indeed the bad padding error message then adversary can exactly play the same
+kind of role that we had seen in the padding oracle attack where it can try to modify cipher
+text and try to mess up with the cipher text block to see whether it is getting the padding error
+message or not.
+And basically adversary ends up getting padding oracle timing channel access and depending
+upon the response from the receiver it can end up learning the specific bytes of the message
+in which it is interested. So that’s the main source of problem here so even though we have
+an underlying instantiation of the symmetric encryption process which is CPA secure namely
+the CBC mode of encryption the way we are composing the scheme here the tag t, it does not
+prevent the authenticity of the pad and that gives the adversary the leverage to come up with
+any modified cipher text and get access to the padding oracle attack and that ensures that the
+overall composed scheme is not CCA secure and that is why this general approach of
+authenticate then encrypt is not the right approach to compose a CPA secure scheme with a
+secure MAC.
+So that brings me to the end of this lecture. Just to summarize in this lecture we had seen 2
+other approaches of composing a CPA secure symmetric encryption and a secure MAC and it
+turns out that none of these 2 approaches always generically imply an authenticated
+encryption scheme. So that is why we should not go after these approaches. We should go for
+the approach namely encrypt than authenticate approach which we know will always going to
+generically give us an authenticated encryption scheme. Thank you.
